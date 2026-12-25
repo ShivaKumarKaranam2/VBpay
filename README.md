@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # VBpay
 
 VBpay is a React Native mobile app and FastAPI backend designed to help users pause, understand, and log UPI spending before and after payment handoff.
