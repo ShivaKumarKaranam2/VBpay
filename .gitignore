@@ -1,0 +1,30 @@
+# Local product requirements (not part of the repository)
+ViramBachatPay.md
+
+# Environment and local state
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+*.db
+*.sqlite*
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node / Expo
+node_modules/
+.expo/
+dist/
+web-build/
+
+# OS/editor
+.DS_Store
+.idea/
+.vscode/
+
