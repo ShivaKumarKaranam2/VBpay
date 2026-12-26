@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ViramBachatPey (VBpay) — Neo-Glassmorphic UI Showcase</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --obsidian: #0B0D14;
+      --phonepe-violet: #5F259F;
+      --phonepe-bright: #7B3FE4;
+      --indigo: #4F46E5;
+      --emerald: #10B981;
+      --amber: #F59E0B;
+      --crimson: #EF4444;
+      --midnight-glass: rgba(18, 22, 34, 0.72);
+      --ice-glass: rgba(241, 245, 255, 0.92);
+      --glass-border: rgba(255, 255, 255, 0.14);
+    }
+
+    body {
+      font-family: 'Inter', 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--obsidian);
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(95, 37, 159, 0.42), transparent 36%),
+        radial-gradient(circle at 86% 12%, rgba(79, 70, 229, 0.34), transparent 34%),
+        radial-gradient(circle at 50% 88%, rgba(16, 185, 129, 0.18), transparent 40%),
+        radial-gradient(circle at 78% 72%, rgba(123, 63, 228, 0.28), transparent 38%);
+      background-attachment: fixed;
+      color: #F8FAFC;
+    }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .font-mono-num { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+
+    /* Hybrid Glass Surfaces */
+    .glass-dark {
+      background: var(--midnight-glass);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-ice {
+      background: var(--ice-glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      color: #0F172A;
+      box-shadow: 0 10px 26px rgba(11, 13, 20, 0.22), inset 0 1px 0 rgba(255, 255, 255, 1);
+    }
+
+    .phonepe-header {
+      background: linear-gradient(145deg, rgba(95, 37, 159, 0.94) 0%, rgba(79, 70, 229, 0.88) 100%);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 12px 28px rgba(95, 37, 159, 0.38);
+    }
+
+    .phone-frame {
+      width: 326px;
+      height: 668px;
+      border-radius: 42px;
+      border: 8px solid rgba(255, 255, 255, 0.16);
+      background:
+        radial-gradient(circle at 20% 10%, rgba(123, 63, 228, 0.36), transparent 46%),
+        radial-gradient(circle at 85% 90%, rgba(79, 70, 229, 0.28), transparent 48%),
+        #0D101B;
+      box-shadow: 0 28px 70px -18px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+    }
+    .phone-frame:hover {
+      box-shadow: 0 32px 76px -16px rgba(123, 63, 228, 0.34), 0 0 0 1px rgba(255, 255, 255, 0.16);
+    }
+    .phone-frame-lg { width: 356px; height: 726px; }
+
+    /* ================= INDIAN RUPEE PURSE & GHOST-NOTE ANIMATION ================= */
+    .purse-stage {
+      position: relative;
+      height: 112px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      overflow: visible;
+      padding-top: 12px;
+    }
+    .purse-notes-fan {
+      position: absolute;
+      bottom: 34px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 214px;
+      height: 70px;
+      pointer-events: none;
+    }
+    .inr-note {
+      position: absolute;
+      width: 110px;
+      height: 52px;
+      border-radius: 6px;
+      border: 1.5px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.32);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 4px 7px;
+      color: #fff;
+      font-family: 'JetBrains Mono', monospace;
+      transform-origin: bottom center;
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+      overflow: hidden;
+    }
+    .inr-note::after {
+      content: "";
+      position: absolute;
+      right: -8px;
+      bottom: -8px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.28);
+    }
+    @keyframes noteFlyOut {
+      0% { transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(1); opacity: 1; }
+      35% { transform: translate(var(--tx), -38px) rotate(calc(var(--rot) * 1.4)) scale(1.06); opacity: 1; }
+      100% { transform: translate(calc(var(--tx) + var(--fx)), -132px) rotate(calc(var(--rot) + var(--frot))) scale(0.72); opacity: 0; }
+    }
+    .note-flying { animation: noteFlyOut 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .purse-body {
+      width: 204px;
+      height: 54px;
+      background: linear-gradient(145deg, rgba(95, 37, 159, 0.92) 0%, rgba(28, 20, 56, 0.96) 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      border-radius: 12px 12px 20px 20px;
+      position: relative;
+      z-index: 20;
+      box-shadow: 0 12px 26px rgba(95, 37, 159, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      backdrop-filter: blur(12px);
+    }
+    .purse-flap {
+      position: absolute;
+      top: -1px;
+      left: 12px;
+      right: 12px;
+      height: 13px;
+      background: linear-gradient(180deg, #8B5CF6 0%, #5F259F 100%);
+      border-radius: 0 0 14px 14px;
+      border-bottom: 1.5px dashed rgba(255, 255, 255, 0.48);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .purse-clasp { width: 22px; height: 5px; border-radius: 99px; background: #10B981; box-shadow: 0 0 8px rgba(16,185,129,0.7); }
+
+    @keyframes scanLine { 0%,100% { top: 8%; } 50% { top: 88%; } }
+    .animate-scan { animation: scanLine 2s ease-in-out infinite; }
+    @keyframes pulseRing { 0% { transform: scale(0.92); opacity: 0.72; } 100% { transform: scale(1.36); opacity: 0; } }
+    .animate-pulse-ring { animation: pulseRing 1.15s ease-out infinite; }
+    @keyframes floatSlow { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    .animate-float { animation: floatSlow 2.4s ease-in-out infinite; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    input[type="range"] {
+      accent-color: #7B3FE4;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- TOP STICKY GLASS BAR -->
+  <header class="sticky top-0 z-40 glass-dark border-x-0 border-t-0">
+    <div class="max-w-[1620px] mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#7B3FE4] to-[#4F46E5] text-white flex items-center justify-center font-extrabold text-sm shadow-lg border border-white/25">VB</div>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold text-white flex flex-wrap items-center gap-2">
+            ViramBachatPey
+            <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-purple-500/25 text-purple-200 font-semibold border border-purple-400/35">VBpay • Neo-Glass Hybrid (PhonePe × Frosted 1+2)</span>
+          </h1>
+          <p class="text-[11px] text-slate-300/80">Midnight Frosted Glass + Ice Frost Cards • 14 Connected Screens (01–14) • Live Interactive State</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="flex p-1 rounded-xl bg-white/10 border border-white/15">
+          <button id="modeGridBtn" onclick="setViewMode('grid')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition">Storyboard Grid (01–14)</button>
+          <button id="modeProtoBtn" onclick="setViewMode('proto')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-200 hover:text-white transition">Live Prototype</button>
+        </div>
+        <button onclick="tryPurseAnimation()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-[#7B3FE4] to-[#4F46E5] text-white hover:opacity-95 shadow-lg border border-white/20 transition">
+          💸 Try ₹ Purse Animation
+        </button>
+        <button onclick="resetDemo()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-white/10 text-slate-200 hover:bg-white/20 border border-white/15 transition" title="Reset budget, vault & transactions">
+          ↺ Reset
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="max-w-[1620px] mx-auto px-4 py-8">
+    <!-- 1. STORYBOARD GRID (14 SCREENS) -->
+    <section id="storyboardView" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-x-6 gap-y-10 justify-items-center"></section>
+
+    <!-- 2. LIVE INTERACTIVE PROTOTYPE -->
+    <section id="prototypeView" class="hidden flex-col items-center gap-5 py-2">
+      <div class="flex flex-wrap items-center justify-center gap-2 max-w-4xl">
+        <button onclick="protoPrev()" class="px-4 py-2 rounded-xl text-xs font-semibold glass-dark text-white hover:bg-white/15">← Prev</button>
+        <div id="protoDots" class="flex flex-wrap justify-center gap-1.5"></div>
+        <button onclick="protoNext()" class="px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-[#7B3FE4] to-[#4F46E5] text-white hover:opacity-95 border border-white/20">Next →</button>
+      </div>
+      <div id="protoPhoneMount" class="flex flex-col items-center"></div>
+      <div id="protoCaption" class="glass-dark px-5 py-3 rounded-2xl max-w-md w-full text-center text-xs text-slate-200"></div>
+      <div class="text-[10px] text-slate-400">Tip: Use <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-slate-200 font-mono-num">←</kbd> <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-slate-200 font-mono-num">→</kbd> arrow keys to step through screens.</div>
+    </section>
+  </main>
+
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-full text-xs font-bold glass-ice text-slate-900 shadow-2xl opacity-0 pointer-events-none transition-all duration-300"></div>
+
+  <script>
+    // ---------- DATA & STATE ----------
+    const MERCHANTS = [
+      { id: 'chai', name: 'Chai Point', upi: 'chaipoint@ybl', cat: 'Food', defaultAmt: 150, sub: '5th scan this week • ₹750', loc: 'Madhapur', riskBias: 18 },
+      { id: 'swiggy', name: 'Swiggy Late Night', upi: 'swiggy@ybl', cat: 'Food', defaultAmt: 480, sub: 'Peak impulse window • 9:30 PM', loc: 'Kondapur', riskBias: 28 },
+      { id: 'apollo', name: 'Apollo Pharmacy', upi: 'apollo@okaxis', cat: 'Bills', defaultAmt: 350, sub: 'Verified Medical • Essential', loc: 'Secunderabad', riskBias: -35 },
+      { id: 'metro', name: 'Metro Transit', upi: 'hmrl@ybl', cat: 'Transit', defaultAmt: 30, sub: 'Daily commute • Low risk', loc: 'Secunderabad', riskBias: -30 }
+    ];
+
+    const CAT_DOTS = { Food: '#F97316', Transit: '#3B82F6', Shopping: '#8B5CF6', Bills: '#EAB308', Saved: '#10B981' };
+
+    const PERIOD_DATA = {
+      Daily: { Food: 150, Transit: 30, Shopping: 0, Bills: 0, saved: 250, pinHint: 'Today: 2 scans across Madhapur & Secunderabad' },
+      Weekly: { Food: 450, Transit: 120, Shopping: 380, Bills: 210, saved: 1450, pinHint: 'Kondapur → Madhapur → Secunderabad' },
+      Monthly: { Food: 2150, Transit: 640, Shopping: 1890, Bills: 1420, saved: 5800, pinHint: 'Peak hotspot: Madhapur Food Hub (42%)' },
+      Yearly: { Food: 24800, Transit: 7200, Shopping: 19400, Bills: 16500, saved: 68400, pinHint: 'Annual trail • 148 paused impulses' }
+    };
+
+    const MAP_PINS = {
+      Kondapur: { x: 24, y: 68, color: '#10B981', detail: 'Kondapur • Metro & Morning Coffee • ₹120' },
+      Madhapur: { x: 145, y: 44, color: '#F59E0B', detail: 'Madhapur • Chai Point (5x) • ₹450' },
+      Secunderabad: { x: 196, y: 30, color: '#EF4444', detail: 'Secunderabad • Late Night Orders • ₹640' }
+    };
+
+    let viewMode = 'grid';
+    let protoIndex = 0;
+    let selectedMerchantIdx = 0;
+    let demoAmount = 250;
+    let dailyLimit = 500;
+    let hourlyIncome = 300;
+    let dailyRemaining = 320;
+    let savedVaultTotal = 1450;
+    let demoMood = 'Hungry';
+    let regretPin = false;
+    let emergencyTag = false;
+    let strictModeOn = true;
+    let passiveListenerOn = true;
+    let personaIdx = 0;
+    let stmtPeriod = 'Weekly';
+    let selectedPin = 'Madhapur';
+    let isSpendingAnim = false;
+    let handoffApp = null;
+    let regretCheckStatus = null; // null | 'worth' | 'regret'
+    let transactions = [
+      { name: 'Chai Point', cat: 'Food', amt: 150, time: 'Today, 4:10 PM' },
+      { name: 'Metro Transit', cat: 'Transit', amt: 30, time: 'Today, 9:20 AM' }
+    ];
+    let chatHistory = [
+      { role: 'user', text: 'Where did I waste ₹ this week?' },
+      { role: 'ai', text: 'You scanned <b>Chai Point</b> 5 times this week (₹750), mostly after 8 PM. Skipping 2 visits/wk builds <b>₹15,600/yr</b> in a 12% SIP.' }
+    ];
+
+    function resetDemo() {
+      selectedMerchantIdx = 0;
+      demoAmount = 250;
+      dailyLimit = 500;
+      hourlyIncome = 300;
+      dailyRemaining = 320;
+      savedVaultTotal = 1450;
+      demoMood = 'Hungry';
+      regretPin = false;
+      emergencyTag = false;
+      strictModeOn = true;
+      passiveListenerOn = true;
+      stmtPeriod = 'Weekly';
+      handoffApp = null;
+      regretCheckStatus = null;
+      transactions = [
+        { name: 'Chai Point', cat: 'Food', amt: 150, time: 'Today, 4:10 PM' },
+        { name: 'Metro Transit', cat: 'Transit', amt: 30, time: 'Today, 9:20 AM' }
+      ];
+      chatHistory = [
+        { role: 'user', text: 'Where did I waste ₹ this week?' },
+        { role: 'ai', text: 'You scanned <b>Chai Point</b> 5 times this week (₹750), mostly after 8 PM. Skipping 2 visits/wk builds <b>₹15,600/yr</b> in a 12% SIP.' }
+      ];
+      renderAll();
+      showToast('Demo state reset to defaults');
+    }
+
+    const screensMeta = [
+      { id: '01', title: 'Splash & Brand Entrance', inspired: 'PhonePe × Obsidian', note: 'Frosted obsidian card with glowing PhonePe-violet VBpay emblem: "Pause before you pay."', tab: null },
+      { id: '02', title: 'Persona Onboarding', inspired: '5-Card Quiz', note: 'Swipeable frosted scenario card classifying Impulse, Social, Comfort, or Balanced Saver.', tab: null },
+      { id: '03', title: 'Privacy Trust Pre-Framing', inspired: 'Android Best Practice', note: '100% On-Device • Zero OTP Access • PhonePe, GPay, Paytm & BHIM debit/credit alerts only.', tab: null },
+      { id: '04', title: 'Home (Scan & Pay)', inspired: 'PhonePe Header', note: 'Violet glass header, hero Remaining Daily Budget ring, Regret check-in & floating QR FAB.', tab: 1 },
+      { id: '05', title: 'QR Scanner', inspired: 'Paytm Viewfinder', note: 'Dark frosted camera frame with merchant presets, Remaining pill & Sarvam STT Voice Mic.', tab: null },
+      { id: '06', title: 'Amount & ₹ Purse', inspired: 'GPay + RBI Notes', note: 'Verified UPI badge, editable ₹ input, live Indian note purse animation, Time-Cost & Mood.', tab: null },
+      { id: '07', title: 'Instant AI Risk Check', inspired: 'Sarvam Prism', note: 'Sub-400ms P(impulse) probability bar, daily limit delta & Green/Amber/Red risk routing.', tab: null },
+      { id: '08', title: 'Decision Overlay', inspired: 'NO TIMER', note: 'Adaptive Red Alert or Safe-to-Pay overlay with flying ₹ notes, Goal delay & Cancel & Save.', tab: null },
+      { id: '09', title: 'UPI App Handoff', inspired: 'Ice-Frost Sheet', note: 'Crisp Ice-Frost slide-up sheet: PhonePe, GPay, Paytm & BHIM with locked ₹ amount.', tab: null },
+      { id: '10', title: 'Pending Confirmation', inspired: 'Resume Loop', note: 'Quick bottom sheet on return: deducts from daily budget & updates geo-tagged ledger.', tab: null },
+      { id: '11', title: 'Statements & Spend Map', inspired: 'Geo-Tagged', note: 'Interactive Daily/Weekly/Monthly/Yearly tabs + clickable Kondapur/Madhapur trail pins.', tab: 2 },
+      { id: '12', title: 'Intelligence & Savings', inspired: 'Habit Loop', note: 'No-Spend Streak flames, Skipped-Spend SIP calculator, Goal & Round-Up ledger.', tab: 3 },
+      { id: '13', title: 'AI Coach (Sarvam 105B)', inspired: 'Ask Your Wallet', note: 'Live frosted glass chat with persona-adaptive insights & interactive quick chips.', tab: 3 },
+      { id: '14', title: 'Profile & Settings', inspired: 'Unified Controls', note: 'Live daily budget & hourly income sliders, Strict Mode, Allowlist Listener & Logout.', tab: 4 }
+    ];
+
+    const personaCards = [
+      { title: 'Impulse Sprinter', desc: 'Treats now, checks balance later. Needs calm pre-pay nudges.', q: 'Unexpected ₹2,000 bonus lands. First move?', opts: ['Save 100%', 'Split 50/50', 'Treat friends'] },
+      { title: 'Social Spender', desc: 'Most overspending happens in group hangouts & dinners.', q: 'Friday 9:30 PM craving hits. You...', opts: ['Cook at home', 'Order < ₹200', 'Binge ₹500+'] },
+      { title: 'Comfort Buyer', desc: 'Spends to unwind after stressful workdays.', q: 'Tough day at work. How do you reset?', opts: ['Walk / Music', 'Small chai', 'Online order'] },
+      { title: 'Balanced Saver', desc: 'Consistent planner optimizing SIP & emergency goals.', q: 'Monthly surplus left over. Where does it go?', opts: ['Nifty 50 SIP', 'Emergency FD', 'Travel fund'] }
+    ];
+
+    // ---------- RISK ENGINE ----------
+    function evaluateRisk() {
+      const m = MERCHANTS[selectedMerchantIdx];
+      const moodBias = { Stressed: 22, Bored: 18, Hungry: 10, Happy: 5, Needed: -28 }[demoMood] || 0;
+      const ratio = dailyRemaining > 0 ? (demoAmount / dailyRemaining) * 58 : 85;
+      const prob = Math.max(12, Math.min(96, Math.round(ratio + m.riskBias + moodBias)));
+      const overBy = Math.max(0, demoAmount - dailyRemaining);
+      let level = 'low';
+      if (overBy > 0 || prob >= 72) level = 'high';
+      else if (prob >= 45) level = 'amber';
+      return { prob, overBy, level, merchant: m };
+    }
+
+    // ---------- INDIAN RUPEE DENOMINATION ENGINE ----------
+    const INR_COLORS = {
+      500: { bg: 'linear-gradient(135deg,#6B7280,#4B5563)', motif: 'Red Fort' },
+      200: { bg: 'linear-gradient(135deg,#F97316,#D97706)', motif: 'Sanchi' },
+      100: { bg: 'linear-gradient(135deg,#8B5CF6,#6D28D9)', motif: 'Rani Vav' },
+      50:  { bg: 'linear-gradient(135deg,#06B6D4,#0284C7)', motif: 'Hampi' },
+      20:  { bg: 'linear-gradient(135deg,#A3E635,#65A30D)', motif: 'Ellora' },
+      10:  { bg: 'linear-gradient(135deg,#92400E,#78350F)', motif: 'Sun Temple' }
+    };
+
+    function breakdownINR(amount) {
+      let rem = Math.max(0, Math.round(amount));
+      const out = [];
+      for (const d of [500, 200, 100, 50, 20, 10]) {
+        while (rem >= d && out.length < 7) { out.push(d); rem -= d; }
+      }
+      return out.length ? out : [10];
+    }
+
+    function renderIndianPurse(amount, isFlying = false) {
+      const notes = breakdownINR(amount);
+      const count = notes.length;
+      const spread = count > 1 ? Math.min(26, 118 / (count - 1)) : 0;
+      const startX = -((count - 1) * spread) / 2;
+
+      return `
+        <div class="purse-stage">
+          <div class="purse-notes-fan">
+            ${notes.map((d, i) => {
+              const st = INR_COLORS[d];
+              const tx = Math.round(startX + i * spread);
+              const ty = Math.round(Math.abs(i - (count - 1) / 2) * 3) + (i * -2);
+              const rot = Math.round((i - (count - 1) / 2) * 8);
+              const fx = Math.round((i - (count - 1) / 2) * 44);
+              const frot = (i % 2 === 0 ? 1 : -1) * 18;
+              return `
+                <div class="inr-note ${isFlying ? 'note-flying' : ''}"
+                     style="left:52px; bottom:0; background:${st.bg}; z-index:${10+i};
+                            --tx:${tx}px; --ty:${ty}px; --rot:${rot}deg; --fx:${fx}px; --frot:${frot}deg;
+                            transform:translate(${tx}px,${ty}px) rotate(${rot}deg);
+                            animation-delay:${(i*0.06).toFixed(2)}s;">
+                  <div class="flex items-center justify-between text-[9px] font-extrabold"><span>₹${d}</span><span class="text-[6px] opacity-80">RBI</span></div>
+                  <div class="text-[6px] opacity-90 uppercase tracking-wider truncate">${st.motif}</div>
+                </div>`;
+            }).join('')}
+          </div>
+          <div class="purse-body">
+            <div class="purse-flap"><div class="purse-clasp"></div></div>
+            <div class="text-white/95">
+              <div class="text-[7px] uppercase tracking-widest opacity-70">VBpay Purse</div>
+              <div class="text-[11px] font-mono-num font-bold">₹${Math.max(0, dailyRemaining)} left</div>
+            </div>
+            <div class="text-right text-white/95">
+              <div class="text-[7px] uppercase opacity-70">${notes.length} note${notes.length>1?'s':''}</div>
+              <div class="text-[10px] font-mono-num font-bold text-emerald-300">-₹${amount}</div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function statusBar() {
+      return `
+        <div class="flex items-center justify-between px-5 pt-2.5 pb-1 text-[10px] font-semibold text-slate-300 shrink-0">
+          <span class="font-mono-num">16:07</span>
+          <div class="w-16 h-3.5 rounded-full bg-black/75 border border-white/10"></div>
+          <span class="font-mono-num">5G • 94%</span>
+        </div>`;
+    }
+
+    function bottomNav(activeTab) {
+      if (!activeTab) return '';
+      const tabs = [
+        { id: 1, lbl: 'Home', ic: '⌂', go: 3 },
+        { id: 2, lbl: 'Logs', ic: '▤', go: 10 },
+        { id: 3, lbl: 'Coach', ic: '✦', go: 12 },
+        { id: 4, lbl: 'Profile', ic: '○', go: 13 }
+      ];
+      return `
+        <div class="mt-auto px-2 py-2 glass-dark border-x-0 border-b-0 flex items-center justify-around relative shrink-0">
+          ${tabs.slice(0,2).map(t => `<button onclick="navGo(${t.go})" class="flex flex-col items-center text-[9px] font-semibold ${activeTab===t.id?'text-purple-300':'text-slate-400 hover:text-white'}"><span class="text-xs leading-none mb-0.5">${t.ic}</span><span>${t.lbl}</span></button>`).join('')}
+          <button onclick="navGo(4)" class="w-11 h-11 -mt-6 rounded-2xl bg-gradient-to-br from-[#7B3FE4] to-[#4F46E5] text-white font-extrabold text-[10px] flex items-center justify-center shadow-[0_8px_22px_rgba(123,63,228,0.65)] border border-white/40 hover:scale-105 transition">QR</button>
+          ${tabs.slice(2).map(t => `<button onclick="navGo(${t.go})" class="flex flex-col items-center text-[9px] font-semibold ${activeTab===t.id?'text-purple-300':'text-slate-400 hover:text-white'}"><span class="text-xs leading-none mb-0.5">${t.ic}</span><span>${t.lbl}</span></button>`).join('')}
+        </div>`;
+    }
+
+    function navGo(i) {
+      if (viewMode !== 'proto') setViewMode('proto');
+      protoGo(i);
+    }
+
+    // ---------- 14-SCREEN RENDERER ----------
+    function renderScreenInner(id) {
+      const m = MERCHANTS[selectedMerchantIdx];
+      const risk = evaluateRisk();
+
+      switch (id) {
+        case '01':
+          return `
+            <div class="flex-1 flex flex-col items-center justify-center px-6 text-center">
+              <div class="glass-dark rounded-3xl p-6 w-full flex flex-col items-center">
+                <div class="w-20 h-20 rounded-3xl bg-gradient-to-br from-[#7B3FE4] to-[#5F259F] border border-white/30 flex items-center justify-center mb-5 shadow-[0_0_32px_rgba(123,63,228,0.55)]">
+                  <span class="text-3xl">🛡️</span>
+                </div>
+                <h2 class="text-2xl font-extrabold text-white tracking-tight">ViramBachatPey</h2>
+                <span class="mt-1.5 px-3 py-0.5 rounded-full bg-purple-500/25 border border-purple-300/35 text-purple-200 text-[10px] font-bold">VBpay • Smart UPI Guard</span>
+                <p class="text-xs text-slate-300 mt-3 leading-relaxed">Pause before you pay.<br/>Zero payment blocking.</p>
+                <button onclick="navGo(1)" class="mt-7 w-full py-3 rounded-2xl bg-gradient-to-r from-[#7B3FE4] to-[#4F46E5] text-white font-bold text-xs shadow-lg border border-white/25 hover:opacity-95">Get Started →</button>
+              </div>
+            </div>`;
+
+        case '02': {
+          const p = personaCards[personaIdx % personaCards.length];
+          return `
+            <div class="flex-1 px-4 py-3 flex flex-col justify-between">
+              <div>
+                <div class="flex justify-between items-center text-[9px] font-bold text-purple-300 uppercase tracking-wider">
+                  <span>Money Persona Quiz</span><span class="font-mono-num">${(personaIdx%4)+1} / 4</span>
+                </div>
+                <div class="glass-ice rounded-2xl p-4 mt-3">
+                  <div class="inline-block px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[9px] font-bold mb-2">${p.title}</div>
+                  <div class="text-xs font-bold text-slate-900 leading-snug">${p.q}</div>
+                  <p class="text-[10px] text-slate-600 mt-1.5">${p.desc}</p>
+                  <div class="space-y-1.5 mt-3">
+                    ${p.opts.map(o => `<button onclick="personaIdx=(personaIdx+1)%4;renderAll();" class="w-full py-2 px-3 rounded-xl bg-white/80 border border-slate-200 text-left text-[10px] font-semibold text-slate-800 hover:bg-purple-50 hover:border-purple-300">${o}</button>`).join('')}
+                  </div>
+                </div>
+                <div class="flex justify-center gap-1.5 mt-3">
+                  ${[0,1,2,3].map(i => `<span class="h-1.5 rounded-full ${personaIdx%4===i?'w-5 bg-[#8B5CF6]':'w-1.5 bg-white/25'}"></span>`).join('')}
+                </div>
+              </div>
+              <button onclick="navGo(2)" class="w-full py-3 rounded-2xl bg-gradient-to-r from-[#7B3FE4] to-[#4F46E5] text-white font-bold text-xs shadow-lg border border-white/20">Save Persona & Continue →</button>
+            </div>`;
+        }
+
+        case '03':
+          return `
+            <div class="flex-1 px-4 py-3 flex flex-col justify-between">
+              <div>
+                <div class="w-11 h-11 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center text-xl mb-3">🔒</div>
+                <h2 class="text-lg font-extrabold text-white">Your Privacy Promise</h2>
+                <p class="text-[11px] text-slate-300 mt-1">Pre-framed before Android asks for permissions.</p>
+                <div class="glass-ice rounded-2xl p-3.5 mt-3 space-y-2 text-[10px]">
+                  <div class="font-bold text-emerald-700">✓ 100% On-Device Parsing</div>
+                  <div class="text-slate-700">Only allowlisted apps: <b>PhonePe, GPay, Paytm & BHIM</b> debit/credit alerts only.</div>
+                  <div class="border-t border-slate-200 pt-2 font-bold text-slate-900">✕ Zero OTP or personal SMS access</div>
+                </div>
+                <div class="glass-dark rounded-2xl p-3 mt-2.5 flex justify-between items-center text-[10px]">
+                  <div><div class="font-bold text-white">Notification Listener</div><div class="text-[9px] text-slate-300">Auto-logs bypassed UPI payments</div></div>
+                  <button onclick="passiveListenerOn=!passiveListenerOn;renderAll();" class="px-2.5 py-1 rounded-full text-[9px] font-bold ${passiveListenerOn?'bg-emerald-500 text-white':'bg-white/15 text-slate-300'}">${passiveListenerOn?'ON':'OFF'}</button>
+                </div>
+              </div>
+              <button onclick="navGo(3)" class="w-full py-3 rounded-2xl bg-gradient-to-r from-[#7B3FE4] to-[#4F46E5] text-white font-bold text-xs shadow-lg border border-white/20">Allow & Enter VBpay →</button>
+            </div>`;
+
+        case '04': {
+          const spentToday = Math.max(0, dailyLimit - dailyRemaining);
+          const pct = Math.min(100, Math.round((spentToday / dailyLimit) * 100));
+          const ringColor = pct >= 100 ? '#EF4444' : pct >= 75 ? '#F59E0B' : '#10B981';
+          return `
+            <div class="flex-1 flex flex-col overflow-y-auto no-scrollbar">
+              <div class="phonepe-header px-3.5 pt-2 pb-4 rounded-b-[26px]">
+                <div class="flex items-center justify-between mb-3">
+                  <div>
+                    <div class="text-[9px] text-purple-200 font-medium">Rampally, Secunderabad</div>
+                    <div class="text-sm font-extrabold text-white">Hi, Arjun 👋</div>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-full bg-emerald-500/25 border border-emerald-300/40 text-emerald-200 text-[9px] font-bold tabular-nums">Saved: ₹${savedVaultTotal}</span>
+                </div>
+                <div class="glass-dark rounded-2xl p-3 flex items-center gap-3">
+                  <div class="w-14 h-14 rounded-full flex items-center justify-center shrink-0" style="background:conic-gradient(${ringColor} 0% ${pct}%, rgba(255,255,255,0.16) ${pct}% 100%);">
+                    <div class="w-10 h-10 rounded-full bg-[#121622] flex items-center justify-center">
+                      <span class="text-[10px] font-mono-num font-bold text-white">${pct}%</span>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="text-[9px] uppercase tracking-wider font-bold text-purple-200">Remaining Today</div>
+                    <div class="text-2xl font-mono-num font-bold text-white tabular-nums">₹${dailyRemaining} left</div>
+                    <div class="text-[9px] text-emerald-300 font-semibold">Plan: ₹${dailyLimit} • Saved: ₹${savedVaultTotal}</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="px-3.5 py-3 flex flex-col gap-2">
+                <div class="glass-ice rounded-2xl p-2.5">
+                  <div class="text-[9px] font-bold uppercase text-slate-500 mb-2">Quick Actions</div>
+                  <div class="grid grid-cols-4 gap-2 text-center text-[9px] font-semibold text-slate-800">
+                    <button onclick="navGo(4)" class="flex flex-col items-center gap-1"><div class="w-9 h-9 rounded-full bg-[#5F259F] text-white flex items-center justify-center text-sm shadow">▣</div>Scan QR</button>
+                    <button onclick="showToast('Sarvam STT Voice Ready')" class="flex flex-col items-center gap-1"><div class="w-9 h-9 rounded-full bg-emerald-600 text-white flex items-center justify-center text-sm shadow">🎤</div>Voice</button>
+                    <button onclick="navGo(10)" class="flex flex-col items-center gap-1"><div class="w-9 h-9 rounded-full bg-indigo-600 text-white flex items-center justify-center text-sm shadow">▤</div>Logs</button>
+                    <button onclick="navGo(11)" class="flex flex-col items-center gap-1"><div class="w-9 h-9 rounded-full bg-amber-500 text-white flex items-center justify-center text-sm shadow">◎</div>Goals</button>
+                  </div>
+                </div>
+
+                ${regretCheckStatus === null ? `
+                  <div class="glass-dark rounded-2xl px-3 py-2 flex items-center justify-between gap-2 border-amber-400/30">
+                    <div class="text-[9px] text-slate-200 leading-tight"><span class="text-amber-300 font-bold">24h Regret Check:</span><br/>Swiggy ₹480 worth it?</div>
+                    <div class="flex gap-1 shrink-0">
+                      <button onclick="regretCheckStatus='worth';showToast('Logged: Worth it 👍');renderAll();" class="px-2 py-1 rounded-lg bg-emerald-500/25 text-emerald-200 text-[9px] font-bold">👍</button>
+                      <button onclick="regretCheckStatus='regret';showToast('Tagged Regret — AI Coach updated');renderAll();" class="px-2 py-1 rounded-lg bg-red-500/25 text-red-200 text-[9px] font-bold">👎</button>
+                    </div>
+                  </div>
+                ` : ''}
+
+                <div class="glass-ice rounded-2xl p-2.5 space-y-1.5 text-[10px]">
+                  ${transactions.slice(0, 3).map(t => `
+                    <div class="flex justify-between items-center">
+                      <span class="flex items-center gap-1.5 font-semibold text-slate-800 truncate"><span class="w-2 h-2 rounded-full shrink-0" style="background:${CAT_DOTS[t.cat] || '#64748B'}"></span>${t.name}</span>
+                      <span class="font-mono-num font-bold text-slate-900 shrink-0">-₹${t.amt}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+            ${bottomNav(1)}`;
+        }
+
+        case '05':
+          return `
+            <div class="flex-1 p-3 flex flex-col justify-between">
+              <div class="flex justify-center pt-1">
+                <div class="px-3.5 py-1 rounded-full glass-dark text-[10px] font-mono-num font-bold text-white">
+                  Remaining: <span class="${dailyRemaining < 100 ? 'text-amber-300' : 'text-emerald-400'}">₹${dailyRemaining}</span>
+                </div>
+              </div>
+              <div class="flex-1 my-2.5 rounded-3xl border border-purple-400/50 relative flex flex-col items-center justify-center overflow-hidden glass-dark px-3">
+                <div class="w-40 h-40 relative rounded-2xl border-2 border-[#8B5CF6] mb-3">
+                  <div class="absolute inset-x-1 h-0.5 bg-emerald-400 rounded-full animate-scan" style="box-shadow:0 0 14px #10B981;"></div>
+                  <div class="absolute inset-0 flex items-center justify-center text-[8.5px] font-mono-num text-white/65 text-center px-2">upi://pay?pa=${m.upi}</div>
+                </div>
+                <div class="w-full grid grid-cols-2 gap-1.5 z-10">
+                  ${MERCHANTS.map((mc, idx) => `
+                    <button onclick="selectMerchant(${idx});navGo(5);" class="px-2 py-1.5 rounded-xl text-[8.5px] font-bold text-left border transition ${idx===selectedMerchantIdx?'bg-white text-slate-900 border-white shadow':'bg-black/40 text-slate-200 border-white/15 hover:bg-white/10'}">
+                      <div class="truncate">${mc.name}</div>
+                      <div class="font-mono-num opacity-75">₹${mc.defaultAmt}</div>
+                    </button>
+                  `).join('')}
+                </div>
+                <button onclick="showToast('Sarvam STT listening (EN/Hinglish/TE)...')" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-gradient-to-br from-[#7B3FE4] to-[#4F46E5] text-white flex items-center justify-center text-sm shadow-xl border border-white/30">🎤</button>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="showToast('Torch toggled')" class="flex-1 py-2.5 rounded-xl glass-dark text-white text-[10px] font-semibold">⚡ Torch</button>
+                <button onclick="showToast('Upload QR from Gallery')" class="flex-1 py-2.5 rounded-xl glass-dark text-white text-[10px] font-semibold">⊞ Gallery</button>
+              </div>
+            </div>`;
+
+        case '06': {
+          const mins = Math.max(1, Math.round((demoAmount / Math.max(1, hourlyIncome)) * 60));
+          return `
+            <div class="flex-1 px-3 py-1.5 flex flex-col overflow-y-auto no-scrollbar">
+              <div class="glass-dark rounded-2xl px-2.5 py-2 flex items-center justify-between mb-1">
+                <div class="min-w-0 pr-2">
+                  <div class="text-[10px] font-bold text-white flex items-center gap-1 truncate">${m.name} <span class="text-emerald-400 text-[9px] shrink-0">✓ Verified</span></div>
+                  <div class="text-[8px] text-slate-300 truncate">${m.sub}</div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full bg-purple-500/25 border border-purple-300/30 text-purple-200 text-[9px] font-mono-num font-bold shrink-0">= ${mins}m work</span>
+              </div>
+
+              ${renderIndianPurse(demoAmount, isSpendingAnim)}
+
+              <div class="glass-ice rounded-2xl p-2.5 mt-1 mb-1.5 text-center">
+                <div class="text-[9px] text-slate-600 font-semibold">SIP 10-Yr Mirror: <b class="text-emerald-700 font-mono-num">₹${Math.round(demoAmount*3.1)}</b></div>
+                <div class="flex items-center justify-center gap-0.5 my-0.5">
+                  <span class="text-2xl font-mono-num font-bold text-slate-900">₹</span>
+                  <input type="number" min="1" max="99999" value="${demoAmount}"
+                         oninput="updateDemoAmountLive(this.value)"
+                         class="w-28 text-center text-3xl font-mono-num font-bold text-slate-900 bg-transparent outline-none border-b border-purple-300/60 focus:border-[#5F259F] tabular-nums" />
+                </div>
+                <div class="flex gap-1 mt-1.5">
+                  ${[50, 150, 250, 480].map(v => `<button onclick="setDemoAmount(${v})" class="flex-1 py-1 rounded-lg ${demoAmount===v?'bg-[#5F259F] text-white':'bg-purple-100 text-purple-900'} text-[9px] font-mono-num font-bold">₹${v}</button>`).join('')}
+                </div>
+              </div>
+
+              <div class="grid grid-cols-5 gap-1 mb-1.5">
+                ${[['😤','Stressed'],['😑','Bored'],['😊','Happy'],['🍔','Hungry'],['✅','Needed']].map(([e,l]) => `<button onclick="demoMood='${l}';renderAll();" class="p-1 rounded-xl border text-[7.5px] font-semibold ${demoMood===l?'bg-purple-500/35 border-purple-300 text-white':'glass-dark text-slate-300 border-white/10'}">${e}<br/>${l}</button>`).join('')}
+              </div>
+
+              <div class="flex items-center justify-between px-1 mb-1.5 text-[9px] text-slate-200">
+                <label class="flex items-center gap-1.5 font-semibold cursor-pointer">
+                  <input type="checkbox" ${regretPin?'checked':''} onchange="regretPin=this.checked" class="accent-purple-500" />
+                  24-hr Regret Check toggle
+                </label>
+              </div>
+
+              <button onclick="triggerPurseSpend()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#7B3FE4] to-[#4F46E5] text-white font-bold text-xs shadow-lg border border-white/25 mt-auto mb-1">
+                Check & Pay ₹${demoAmount} →
+              </button>
+            </div>`;
+        }
+
+        case '07': {
+          const badgeColor = risk.level === 'high' ? 'from-amber-400 to-red-500' : risk.level === 'amber' ? 'from-amber-300 to-amber-500' : 'from-emerald-400 to-teal-500';
+          const statusTxt = risk.level === 'high' ? 'High Impulse Risk' : risk.level === 'amber' ? 'Gentle Pause Suggested' : 'Safe to Pay';
+          const nextIdx = risk.level === 'low' ? 8 : 7;
+          return `
+            <div class="flex-1 flex flex-col items-center justify-center px-5 text-center">
+              <div class="relative w-24 h-24 flex items-center justify-center mb-4">
+                <div class="absolute inset-0 rounded-full ${risk.level==='low'?'bg-emerald-500/30':'bg-purple-500/30'} animate-pulse-ring"></div>
+                <div class="w-16 h-16 rounded-full bg-gradient-to-br ${risk.level==='low'?'from-emerald-500 to-teal-600':'from-[#7B3FE4] to-[#4F46E5]'} text-white flex items-center justify-center text-xs font-mono-num font-bold shadow-xl border border-white/30">${risk.prob}%</div>
+              </div>
+              <div class="text-[9px] font-bold uppercase tracking-widest text-purple-300">sarvam-prism • zero-latency route</div>
+              <h2 class="text-lg font-extrabold text-white mt-1">P(impulse): ${risk.prob}%</h2>
+              <div class="text-[10px] font-semibold ${risk.level==='low'?'text-emerald-300':'text-amber-300'} mt-0.5">${statusTxt}</div>
+              <div class="w-full glass-dark rounded-2xl p-3 mt-3 text-left text-[10px]">
+                <div class="flex justify-between mb-1.5 text-slate-300"><span>Risk Probability</span><span class="font-mono-num font-bold ${risk.level==='low'?'text-emerald-300':'text-amber-300'}">${risk.prob}%</span></div>
+                <div class="h-2 rounded-full bg-white/15 overflow-hidden"><div class="h-full bg-gradient-to-r ${badgeColor} rounded-full" style="width:${risk.prob}%"></div></div>
+                <div class="mt-2 text-slate-300">
+                  ${risk.overBy > 0 ? `Daily Limit Delta: <b class="text-red-300 font-mono-num">+₹${risk.overBy} over</b>` : `Remaining After Pay: <b class="text-emerald-300 font-mono-num">₹${dailyRemaining - demoAmount}</b>`}
+                </div>
+              </div>
+              <button onclick="navGo(${nextIdx})" class="mt-5 w-full py-3 rounded-2xl glass-ice text-slate-900 font-bold text-xs shadow-lg">
+                ${risk.level === 'low' ? 'Fast-Track to UPI Handoff →' : 'View Decision Overlay →'}
+              </button>
+            </div>`;
+        }
+
+        case '08': {
+          const isSafe = risk.level === 'low';
+          const bgStyle = isSafe
+            ? 'background:linear-gradient(165deg,rgba(6,95,70,0.92) 0%,rgba(16,185,129,0.82) 55%,rgba(6,78,59,0.95) 100%); backdrop-filter:blur(16px);'
+            : risk.level === 'amber'
+            ? 'background:linear-gradient(165deg,rgba(146,64,14,0.92) 0%,rgba(217,119,6,0.84) 55%,rgba(120,53,15,0.95) 100%); backdrop-filter:blur(16px);'
+            : 'background:linear-gradient(165deg,rgba(153,27,27,0.92) 0%,rgba(220,38,38,0.84) 55%,rgba(127,29,29,0.95) 100%); backdrop-filter:blur(16px);';
+          const headline = isSafe
+            ? `Within today's ₹${dailyLimit} plan`
+            : risk.overBy > 0
+            ? `You're ₹${risk.overBy} past today's ₹${dailyRemaining} left`
+            : `Impulse check: ₹${demoAmount} while ${demoMood}`;
+          return `
+            <div class="flex-1 flex flex-col justify-between p-4 text-white" style="${bgStyle}">
+              <div class="flex justify-between items-center text-[9px] font-bold">
+                <span class="px-2.5 py-0.5 rounded-full bg-black/30 border border-white/20">${isSafe ? '✓ SAFE TO PAY' : '⚠ PAUSE & CHECK'}</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-white/20">NO TIMER</span>
+              </div>
+              <div class="text-center my-auto">
+                <div class="text-3xl mb-1 animate-float">${isSafe ? '🛡️' : '⚠️'}</div>
+                <h2 class="text-lg font-extrabold leading-snug">${headline}</h2>
+                <p class="text-[10px] text-white/85 mt-1">${isSafe ? 'Tagged as essential/low-risk. Zero friction.' : 'Delays Goa Trip by 2 days. Emergencies are never blocked.'}</p>
+                <div class="mt-2 scale-90">${renderIndianPurse(demoAmount, !isSafe)}</div>
+              </div>
+              <div class="space-y-2">
+                <button onclick="savedVaultTotal+=demoAmount;showToast('Saved ₹'+demoAmount+' to Vault!');navGo(3);" class="w-full py-3 rounded-2xl bg-emerald-500 text-white font-extrabold text-xs shadow-xl border border-emerald-200/60">Cancel & Save ₹${demoAmount}</button>
+                <label class="flex items-center justify-center gap-1.5 text-[10px] text-white/90 cursor-pointer">
+                  <input type="checkbox" ${emergencyTag?'checked':''} onchange="emergencyTag=this.checked" class="accent-white" /> Tag as Emergency / 1-line reason
+                </label>
+                <button onclick="navGo(8)" class="w-full py-2.5 rounded-2xl bg-black/30 border border-white/30 text-white font-semibold text-xs">Proceed to Pay</button>
+              </div>
+            </div>`;
+        }
+
+        case '09':
+          return `
+            <div class="flex-1 flex flex-col justify-end p-2.5 bg-black/45">
+              <div class="glass-ice rounded-3xl p-4 shadow-2xl">
+                <div class="w-10 h-1 rounded-full bg-slate-300 mx-auto mb-3"></div>
+                <div class="flex justify-between items-center mb-3">
+                  <div><div class="text-[9px] uppercase font-bold text-[#5F259F]">UPI App Handoff</div><div class="text-sm font-extrabold text-slate-900">${m.name}</div><div class="text-[9px] font-mono-num text-slate-500">${m.upi}</div></div>
+                  <div class="px-2.5 py-1 rounded-lg bg-purple-100 font-mono-num font-bold text-xs text-purple-900">🔒 ₹${demoAmount}</div>
+                </div>
+                ${handoffApp ? `
+                  <div class="py-6 text-center space-y-2">
+                    <div class="w-8 h-8 rounded-full border-2 border-[#5F259F] border-t-transparent animate-spin mx-auto"></div>
+                    <div class="text-xs font-bold text-slate-800">Switching to ${handoffApp}…</div>
+                  </div>
+                ` : `
+                  <div class="grid grid-cols-2 gap-2 mb-3">
+                    ${[['PhonePe','bg-[#5F259F]','Pe'],['Google Pay','bg-blue-600','G'],['Paytm','bg-sky-500','Pt'],['BHIM','bg-emerald-600','B']].map(([n,c,i]) => `
+                      <button onclick="triggerUpiHandoff('${n}')" class="p-2.5 rounded-xl bg-white border border-slate-200 flex items-center gap-2 hover:border-[#5F259F] transition">
+                        <div class="w-7 h-7 rounded-lg ${c} text-white font-bold text-[10px] flex items-center justify-center">${i}</div>
+                        <span class="text-[10px] font-bold text-slate-800">${n}</span>
+                      </button>`).join('')}
+                  </div>
+                  <button onclick="triggerUpiHandoff('PhonePe')" class="w-full py-3 rounded-2xl bg-gradient-to-r from-[#5F259F] to-[#4F46E5] text-white font-bold text-xs shadow-md">Pay ₹${demoAmount}</button>
+                `}
+              </div>
+            </div>`;
+
+        case '10':
+          return `
+            <div class="flex-1 flex flex-col justify-end p-3 bg-black/45">
+              <div class="glass-ice rounded-3xl p-4 shadow-2xl border-2 border-purple-300/60">
+                <div class="w-10 h-1 rounded-full bg-slate-300 mx-auto mb-3"></div>
+                <div class="text-[9px] font-bold uppercase text-[#5F259F]">App Resume Check</div>
+                <h3 class="text-sm font-extrabold text-slate-900 mt-1">Paid ₹${demoAmount} to ${m.name}?</h3>
+                <p class="text-[10px] text-slate-600 mt-1 mb-3">Confirm to deduct from today's ₹${dailyRemaining} budget & update your Spend Map.</p>
+                <div class="grid grid-cols-2 gap-2">
+                  <button onclick="confirmPaymentLogged()" class="py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-[10px] hover:bg-emerald-700">Yes, Log It</button>
+                  <button onclick="showToast('Marked Cancelled');navGo(3);" class="py-2.5 rounded-xl bg-slate-200 text-slate-800 font-bold text-[10px] hover:bg-slate-300">No, Cancelled</button>
+                </div>
+              </div>
+            </div>`;
+
+        case '11': {
+          const pd = PERIOD_DATA[stmtPeriod];
+          return `
+            <div class="flex-1 px-3 py-2 flex flex-col gap-2 overflow-hidden">
+              <div class="flex justify-between items-center">
+                <h2 class="text-sm font-extrabold text-white">Statements & Map</h2>
+                <button onclick="showToast('Exporting ${stmtPeriod} PDF...')" class="text-[9px] px-2.5 py-1 rounded-lg glass-dark font-bold text-purple-200">↓ PDF</button>
+              </div>
+              <div class="grid grid-cols-4 gap-1 text-[8px] font-bold">
+                ${['Daily','Weekly','Monthly','Yearly'].map(p => `<button onclick="stmtPeriod='${p}';renderAll();" class="py-1.5 rounded-lg ${stmtPeriod===p?'bg-[#7B3FE4] text-white':'glass-dark text-slate-300'}">${p}</button>`).join('')}
+              </div>
+              <div class="glass-dark rounded-2xl p-2">
+                <svg viewBox="0 0 260 88" class="w-full h-20 rounded-xl bg-black/40">
+                  <path d="M24,68 Q90,18 145,44 T236,22" fill="none" stroke="#10B981" stroke-width="2.5" stroke-dasharray="4 3"/>
+                  <circle cx="196" cy="30" r="18" fill="rgba(239,68,68,0.28)" stroke="#EF4444" stroke-width="1"/>
+                  ${Object.entries(MAP_PINS).map(([k, pin]) => `
+                    <g onclick="selectedPin='${k}';renderAll();" style="cursor:pointer">
+                      <circle cx="${pin.x}" cy="${pin.y}" r="${selectedPin===k?7:4.5}" fill="${pin.color}" stroke="#fff" stroke-width="${selectedPin===k?1.5:0}"/>
+                    </g>
+                  `).join('')}
+                </svg>
+                <div class="text-[8px] text-purple-200 mt-1 text-center font-medium truncate">${MAP_PINS[selectedPin].detail}</div>
+              </div>
+              <div class="glass-ice rounded-2xl p-2.5 space-y-1.5 text-[10px]">
+                <div class="flex justify-between"><span class="flex items-center gap-1.5 font-medium"><span class="w-2 h-2 rounded-full" style="background:${CAT_DOTS.Food}"></span>Food & Chai</span><span class="font-mono-num font-bold">₹${pd.Food}</span></div>
+                <div class="flex justify-between"><span class="flex items-center gap-1.5 font-medium"><span class="w-2 h-2 rounded-full" style="background:${CAT_DOTS.Transit}"></span>Transit</span><span class="font-mono-num font-bold">₹${pd.Transit}</span></div>
+                <div class="flex justify-between"><span class="flex items-center gap-1.5 font-medium"><span class="w-2 h-2 rounded-full" style="background:${CAT_DOTS.Shopping}"></span>Shopping</span><span class="font-mono-num font-bold">₹${pd.Shopping}</span></div>
+                <div class="flex justify-between"><span class="flex items-center gap-1.5 font-bold text-emerald-700"><span class="w-2 h-2 rounded-full" style="background:${CAT_DOTS.Saved}"></span>Saved by Pausing</span><span class="font-mono-num font-bold text-emerald-700">+₹${stmtPeriod==='Weekly'?savedVaultTotal:pd.saved}</span></div>
+              </div>
+            </div>
+            ${bottomNav(2)}`;
+        }
+
+        case '12':
+          return `
+            <div class="flex-1 px-3 py-2 flex flex-col gap-2 overflow-y-auto no-scrollbar">
+              <h2 class="text-sm font-extrabold text-white">Intelligence & Savings</h2>
+              <div class="glass-dark rounded-2xl p-3 flex justify-between items-center">
+                <div><div class="text-[9px] font-bold text-emerald-300 uppercase">No-Spend Streak</div><div class="text-lg font-extrabold text-white">6 Days 🔥</div></div>
+                <div class="flex gap-1">${['M','T','W','T','F','S','S'].map((d,i)=>`<span class="w-5 h-5 rounded-md text-[8px] font-bold flex items-center justify-center ${i<6?'bg-emerald-500/30 text-emerald-200 border border-emerald-400/40':'bg-white/10 text-slate-400'}">${d}</span>`).join('')}</div>
+              </div>
+              <div class="glass-ice rounded-2xl p-3">
+                <div class="text-[9px] font-bold uppercase text-[#5F259F]">Goal: Coffee to MacBook</div>
+                <div class="flex justify-between text-[10px] font-bold mt-1"><span>₹${(36750 + savedVaultTotal).toLocaleString('en-IN')} saved</span><span>${Math.min(100, Math.round(((36750 + savedVaultTotal)/100000)*100))}%</span></div>
+                <div class="h-2 rounded-full bg-slate-200 mt-1.5"><div class="h-full rounded-full bg-gradient-to-r from-[#5F259F] to-[#4F46E5]" style="width:${Math.min(100, Math.round(((36750 + savedVaultTotal)/100000)*100))}%"></div></div>
+              </div>
+              <div class="glass-ice rounded-2xl p-3 text-[10px] space-y-1">
+                <div class="font-bold text-slate-900">Skipped-Spend → SIP Plan</div>
+                <div class="text-slate-600">₹${savedVaultTotal}/wk ≈ <b class="text-emerald-700 font-mono-num">₹${(savedVaultTotal*4).toLocaleString('en-IN')}/mo</b> in Nifty 50 Index</div>
+              </div>
+              <div class="glass-dark rounded-2xl p-2.5 flex justify-between text-[10px] text-white">
+                <span class="font-semibold">Round-Up Shadow Ledger</span><span class="font-mono-num font-bold text-emerald-300">+₹64</span>
+              </div>
+            </div>
+            ${bottomNav(3)}`;
+
+        case '13':
+          return `
+            <div class="flex-1 px-3 py-2 flex flex-col gap-2 overflow-hidden">
+              <div class="flex items-center justify-between">
+                <h2 class="text-sm font-extrabold text-white">Ask Your Wallet</h2>
+                <span class="text-[8px] px-2 py-0.5 rounded-full bg-purple-500/25 border border-purple-300/35 text-purple-200 font-bold">sarvam-105b</span>
+              </div>
+              <div class="flex gap-1 overflow-x-auto no-scrollbar text-[8px] font-bold">
+                <button onclick="askCoach('Food spend?','Food & Chai totalled <b>₹450</b> this week (38% of budget).')" class="px-2.5 py-1 rounded-full glass-dark text-slate-200 whitespace-nowrap hover:bg-white/15">Food spend?</button>
+                <button onclick="askCoach('Top leak hour?','Peak leak hour is <b>Friday 8–10 PM</b> around Madhapur.')" class="px-2.5 py-1 rounded-full glass-dark text-slate-200 whitespace-nowrap hover:bg-white/15">Top leak hour?</button>
+                <button onclick="askCoach('SIP tip?','Routing ₹${savedVaultTotal}/wk to Nifty 50 builds <b>₹5.8L</b> in 6 yrs.')" class="px-2.5 py-1 rounded-full glass-dark text-slate-200 whitespace-nowrap hover:bg-white/15">SIP tip?</button>
+              </div>
+              <div class="flex-1 flex flex-col justify-end space-y-2 text-[10px] overflow-y-auto no-scrollbar">
+                ${chatHistory.slice(-4).map(c => c.role === 'user'
+                  ? `<div class="flex justify-end"><div class="px-3 py-1.5 rounded-2xl bg-gradient-to-r from-[#7B3FE4] to-[#4F46E5] text-white max-w-[85%]">${c.text}</div></div>`
+                  : `<div class="glass-ice rounded-2xl px-3 py-2 text-slate-800 leading-relaxed max-w-[92%]">${c.text}</div>`
+                ).join('')}
+              </div>
+              <form onsubmit="event.preventDefault();sendCoachInput(this.querySelector('input'));" class="flex gap-1.5">
+                <input type="text" placeholder="Ask about your spending..." class="flex-1 text-[10px] px-3 py-2 rounded-xl glass-dark text-white placeholder-slate-400 outline-none"/>
+                <button type="submit" class="px-3 rounded-xl bg-[#7B3FE4] text-white font-bold text-xs hover:opacity-90">↑</button>
+              </form>
+            </div>
+            ${bottomNav(3)}`;
+
+        case '14':
+          return `
+            <div class="flex-1 px-3 py-2 flex flex-col gap-2 overflow-y-auto no-scrollbar">
+              <div class="glass-dark rounded-2xl p-3 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#7B3FE4] to-[#4F46E5] text-white font-bold text-xs flex items-center justify-center">AR</div>
+                <div><div class="text-xs font-extrabold text-white">Arjun Reddy</div><div class="text-[9px] text-purple-200">Social Spender • Goal: MacBook</div></div>
+              </div>
+              <div class="glass-ice rounded-2xl p-3 space-y-2.5 text-[10px]">
+                <div>
+                  <div class="flex justify-between mb-1"><span class="font-semibold">Daily Budget</span><span class="font-mono-num font-bold text-[#5F259F]">₹${dailyLimit}</span></div>
+                  <input type="range" min="200" max="2000" step="50" value="${dailyLimit}" oninput="updateBudgetLimit(this.value)" class="w-full h-1.5 rounded-lg cursor-pointer" />
+                </div>
+                <div>
+                  <div class="flex justify-between mb-1"><span class="font-semibold">Hourly Income</span><span class="font-mono-num font-bold text-[#5F259F]">₹${hourlyIncome}/hr</span></div>
+                  <input type="range" min="100" max="1000" step="50" value="${hourlyIncome}" oninput="hourlyIncome=Number(this.value);renderAll();" class="w-full h-1.5 rounded-lg cursor-pointer" />
+                </div>
+              </div>
+              <div class="glass-dark rounded-2xl p-3 flex justify-between items-center text-[10px]">
+                <div><div class="font-bold text-white">Strict Mode</div><div class="text-[8px] text-slate-300">Ask 1-line reason on Red Alert</div></div>
+                <button onclick="strictModeOn=!strictModeOn;renderAll();" class="px-2.5 py-1 rounded-full text-[9px] font-bold ${strictModeOn?'bg-[#7B3FE4] text-white':'bg-white/15 text-slate-300'}">${strictModeOn?'ON':'OFF'}</button>
+              </div>
+              <div class="glass-dark rounded-2xl p-3 flex justify-between items-center text-[10px]">
+                <div><div class="font-bold text-white">Allowlist Listener</div><div class="text-[8px] text-emerald-300">PhonePe/GPay/Paytm/BHIM only</div></div>
+                <button onclick="passiveListenerOn=!passiveListenerOn;renderAll();" class="px-2.5 py-1 rounded-full text-[9px] font-bold ${passiveListenerOn?'bg-emerald-500 text-white':'bg-white/15 text-slate-300'}">${passiveListenerOn?'ON':'OFF'}</button>
+              </div>
+              <button onclick="showToast('Signed out (Demo)');navGo(0);" class="mt-auto mb-1 w-full py-2.5 rounded-xl bg-red-500/20 border border-red-400/40 text-red-200 font-bold text-[10px]">Log Out</button>
+            </div>
+            ${bottomNav(4)}`;
+      }
+    }
+
+    function buildPhoneFrame(meta, isLarge = false) {
+      return `
+        <div class="flex flex-col items-center">
+          <div class="phone-frame ${isLarge ? 'phone-frame-lg' : ''}">
+            ${statusBar()}
+            ${renderScreenInner(meta.id)}
+          </div>
+          <div class="mt-2.5 w-[326px] px-3 py-2 glass-dark rounded-2xl text-center">
+            <div class="flex items-center justify-center gap-1.5 text-[11px] font-bold text-white">
+              <span class="px-1.5 py-0.5 rounded-md bg-gradient-to-r from-[#7B3FE4] to-[#4F46E5] font-mono-num text-[9px]">${meta.id}</span>
+              ${meta.title}
+              <span class="px-1.5 py-0.5 rounded bg-white/10 text-purple-200 text-[8px] font-semibold">${meta.inspired}</span>
+            </div>
+            <p class="text-[10px] text-slate-300 mt-0.5">${meta.note}</p>
+          </div>
+        </div>`;
+    }
+
+    // ---------- INTERACTIONS ----------
+    function selectMerchant(idx) {
+      selectedMerchantIdx = idx;
+      demoAmount = MERCHANTS[idx].defaultAmt;
+      demoMood = idx === 2 || idx === 3 ? 'Needed' : 'Hungry';
+      renderAll();
+    }
+
+    function updateDemoAmountLive(val) {
+      const n = Math.max(0, Math.min(99999, parseInt(val || '0', 10)));
+      demoAmount = n;
+      // Update purse & SIP mirror in place when typing so input doesn't lose focus
+      if (viewMode === 'proto' && protoIndex === 5) {
+        const stage = document.querySelector('#protoPhoneMount .purse-stage');
+        if (stage) stage.outerHTML = renderIndianPurse(demoAmount, false);
+      }
+    }
+
+    function updateBudgetLimit(val) {
+      const newLim = Number(val);
+      const spent = Math.max(0, dailyLimit - dailyRemaining);
+      dailyLimit = newLim;
+      dailyRemaining = Math.max(0, dailyLimit - spent);
+      renderAll();
+    }
+
+    function triggerUpiHandoff(app) {
+      handoffApp = app;
+      renderAll();
+      setTimeout(() => {
+        handoffApp = null;
+        navGo(9);
+      }, 900);
+    }
+
+    function confirmPaymentLogged() {
+      const m = MERCHANTS[selectedMerchantIdx];
+      dailyRemaining = Math.max(0, dailyRemaining - demoAmount);
+      transactions.unshift({ name: m.name, cat: m.cat, amt: demoAmount, time: 'Just now' });
+      showToast(`Logged ₹${demoAmount} • ₹${dailyRemaining} left today`);
+      navGo(3);
+    }
+
+    function askCoach(q, a) {
+      chatHistory.push({ role: 'user', text: q }, { role: 'ai', text: a });
+      renderAll();
+    }
+
+    function sendCoachInput(inp) {
+      const q = (inp.value || '').trim();
+      if (!q) return;
+      inp.value = '';
+      const reply = `Based on your <b>₹${dailyRemaining}</b> remaining today and <b>₹${savedVaultTotal}</b> vault, pausing 1 impulse order this week adds <b>₹1,920/mo</b> toward your MacBook goal.`;
+      askCoach(q, reply);
+    }
+
+    function tryPurseAnimation() {
+      if (viewMode === 'grid') setViewMode('proto');
+      protoGo(5);
+      setTimeout(() => triggerPurseSpend(), 180);
+    }
+
+    function triggerPurseSpend() {
+      isSpendingAnim = true;
+      renderAll();
+      showToast(`₹${demoAmount} sliding out of your purse!`);
+      setTimeout(() => {
+        isSpendingAnim = false;
+        if (viewMode === 'proto' && protoIndex === 5) protoGo(6);
+        else renderAll();
+      }, 1000);
+    }
+
+    function setDemoAmount(v) { demoAmount = v; renderAll(); }
+
+    function setViewMode(m) {
+      viewMode = m;
+      const g = m === 'grid';
+      document.getElementById('modeGridBtn').className = g ? 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition' : 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-200 hover:text-white transition';
+      document.getElementById('modeProtoBtn').className = !g ? 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition' : 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-200 hover:text-white transition';
+      renderAll();
+    }
+
+    function protoGo(i) { protoIndex = i; renderPrototype(); }
+    function protoNext() { protoIndex = (protoIndex + 1) % screensMeta.length; renderPrototype(); }
+    function protoPrev() { protoIndex = (protoIndex - 1 + screensMeta.length) % screensMeta.length; renderPrototype(); }
+
+    function renderStoryboard() {
+      document.getElementById('storyboardView').innerHTML = screensMeta.map((m, i) => `
+        <div class="relative flex items-center justify-center">
+          ${buildPhoneFrame(m, false)}
+          ${i < screensMeta.length - 1 ? `<span class="hidden 2xl:flex absolute -right-4 top-[42%] w-6 h-6 rounded-full items-center justify-center text-xs font-bold glass-dark text-purple-200 shadow-lg">→</span>` : ''}
+        </div>`).join('');
+    }
+
+    function renderPrototype() {
+      const m = screensMeta[protoIndex];
+      document.getElementById('protoPhoneMount').innerHTML = buildPhoneFrame(m, true);
+      document.getElementById('protoCaption').innerHTML = `<b class="text-white">#${m.id} ${m.title}</b> (${m.inspired}) — ${m.note}`;
+      document.getElementById('protoDots').innerHTML = screensMeta.map((x, i) => `<button onclick="protoGo(${i})" class="w-7 h-7 rounded-lg font-mono-num text-[10px] font-bold border ${i===protoIndex?'bg-[#7B3FE4] text-white border-white/40':'glass-dark text-slate-300 border-white/10'}">${x.id}</button>`).join('');
+    }
+
+    function renderAll() {
+      if (viewMode === 'grid') {
+        document.getElementById('storyboardView').classList.remove('hidden');
+        document.getElementById('prototypeView').classList.add('hidden');
+        document.getElementById('prototypeView').classList.remove('flex');
+        renderStoryboard();
+      } else {
+        document.getElementById('storyboardView').classList.add('hidden');
+        document.getElementById('prototypeView').classList.remove('hidden');
+        document.getElementById('prototypeView').classList.add('flex');
+        renderPrototype();
+      }
+    }
+
+    function showToast(m) {
+      const t = document.getElementById('toast'); t.textContent = m; t.style.opacity = '1';
+      clearTimeout(window.__tt); window.__tt = setTimeout(() => t.style.opacity = '0', 2200);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (viewMode !== 'proto') return;
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+      if (e.key === 'ArrowRight') protoNext();
+      else if (e.key === 'ArrowLeft') protoPrev();
+    });
+
+    window.onload = () => renderAll();
+  </script>
+</body>
+</html>

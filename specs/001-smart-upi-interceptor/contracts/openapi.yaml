@@ -1,0 +1,122 @@
+openapi: 3.0.3
+info:
+  title: ViramBachatPey API
+  version: 1.0.0
+paths:
+  /api/evaluate-spend:
+    post:
+      summary: Evaluate pre-payment impulse risk
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EvaluateSpendRequest'
+      responses:
+        '200':
+          description: Risk evaluation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EvaluateSpendResponse'
+  /api/transactions:
+    post:
+      summary: Create or confirm a transaction
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransactionRequest'
+      responses:
+        '200':
+          description: Existing or newly created transaction
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionResponse'
+  /api/statements/{period}:
+    get:
+      parameters:
+        - name: period
+          in: path
+          required: true
+          schema:
+            enum: [daily, weekly, monthly, yearly]
+      responses:
+        '200':
+          description: Statement for the selected period
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatementResponse'
+  /api/voice-parse:
+    post:
+      summary: Parse voice quick-log input
+      responses:
+        '200':
+          description: Parsed quick-log fields
+  /api/coach/chat:
+    post:
+      summary: Answer a wallet coaching question
+      responses:
+        '200':
+          description: Persona-adaptive coaching response
+  /api/persona/submit:
+    post:
+      summary: Submit persona quiz answers
+      responses:
+        '200':
+          description: Derived persona
+components:
+  schemas:
+    EvaluateSpendRequest:
+      type: object
+      required: [amount, daily_budget, merchant, mood]
+      properties:
+        amount: {type: number, exclusiveMinimum: 0}
+        daily_budget: {type: number, minimum: 0}
+        merchant: {type: string}
+        mood:
+          enum: [stressed, bored, happy, hungry, needed]
+        latitude: {type: number}
+        longitude: {type: number}
+    EvaluateSpendResponse:
+      type: object
+      required: [impulse_probability, alert_required, reason, source]
+      properties:
+        impulse_probability: {type: number, minimum: 0, maximum: 1}
+        alert_required: {type: boolean}
+        reason: {type: string}
+        source: {enum: [sarvam_prism, deterministic_fallback]}
+    TransactionRequest:
+      type: object
+      required: [idempotency_key, amount, merchant, confirmation_state]
+      properties:
+        idempotency_key: {type: string}
+        amount: {type: number, exclusiveMinimum: 0}
+        merchant: {type: string}
+        merchant_upi_id: {type: string}
+        category: {type: string}
+        mood:
+          enum: [stressed, bored, happy, hungry, needed]
+        confirmation_state:
+          enum: [pending, confirmed, cancelled]
+    TransactionResponse:
+      type: object
+      required: [id, idempotency_key, confirmation_state]
+      properties:
+        id: {type: string, format: uuid}
+        idempotency_key: {type: string}
+        confirmation_state:
+          enum: [pending, confirmed, cancelled]
+    StatementResponse:
+      type: object
+      required: [period, total, transactions]
+      properties:
+        period: {enum: [daily, weekly, monthly, yearly]}
+        total: {type: number}
+        transactions:
+          type: array
+          items:
+            type: object
