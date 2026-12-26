@@ -10,7 +10,11 @@ from app.db.base import Base
 class RoundUpLedger(Base):
     __tablename__ = "roundup_ledger"
 
-    id: Mapped[str] = mapped_column(String, primary_key=True, default=lambda: str(uuid4()))
+    id: Mapped[str] = mapped_column(
+        String,
+        primary_key=True,
+        default=lambda: str(uuid4()),
+    )
     user_id: Mapped[str] = mapped_column(String, nullable=False)
     transaction_id: Mapped[str] = mapped_column(String, nullable=False)
     rounded_amount: Mapped[float] = mapped_column(Numeric(12, 2), nullable=False)

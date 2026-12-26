@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 
-from app.api.routes.health import router as health_router
 from app.api.evaluate_spend import router as evaluate_spend_router
+from app.api.routes.health import router as health_router
 from app.api.transactions import router as transactions_router
 from app.core.config import settings
 from app.core.init_db import init_db

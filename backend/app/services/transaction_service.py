@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
 
 from app.models.transaction import Transaction
-from app.schemas.transaction import ConfirmationState, TransactionRequest
+from app.schemas.transaction import TransactionRequest
 
 
 def create_or_get_transaction(

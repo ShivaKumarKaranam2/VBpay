@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CameraView, useCameraPermissions } from 'expo-camera';
+import { useCameraPermissions } from 'expo-camera';
 import { StatusBar } from 'expo-status-bar';
 import {
   Alert,
@@ -14,6 +14,11 @@ import { BottomSheet } from './src/components/BottomSheet';
 import { RedAlert } from './src/components/RedAlert';
 import { RupeeNotePurse } from './src/components/RupeeNotePurse';
 import { RupeeText } from './src/components/RupeeText';
+import { MoodSelector } from './src/components/MoodSelector';
+import { RegretCheckPin } from './src/components/RegretCheckPin';
+import { TimeCostMirror } from './src/components/TimeCostMirror';
+import { HomeScreen } from './src/screens/04_HomeScreen';
+import { QRScannerScreen } from './src/screens/05_QRScannerScreen';
 import { createTransaction, evaluateSpend } from './src/services/api';
 import {
   loadPendingConfirmation,
@@ -27,12 +32,13 @@ import {
   type UpiApp,
 } from './src/services/upiHandoff';
 import { buildUpiUri, parseUpiUri } from './src/services/upiUri';
+import { recordMerchantVisit } from './src/services/merchantMemory';
 
-type Step = 'scan' | 'amount' | 'alert' | 'handoff' | 'confirm';
+type Step = 'home' | 'scan' | 'amount' | 'alert' | 'handoff' | 'confirm';
 
 export default function App() {
   const [permission, requestPermission] = useCameraPermissions();
-  const [step, setStep] = useState<Step>('scan');
+  const [step, setStep] = useState<Step>('home');
   const [manualUri, setManualUri] = useState('');
   const [merchant, setMerchant] = useState('Merchant');
   const [payeeAddress, setPayeeAddress] = useState('merchant@upi');
@@ -41,6 +47,9 @@ export default function App() {
   const [apps, setApps] = useState<UpiApp[]>([]);
   const [handoffOpen, setHandoffOpen] = useState(false);
   const [logStatus, setLogStatus] = useState('');
+  const [mood, setMood] = useState('Bored');
+  const [repeatVisitCount, setRepeatVisitCount] = useState(0);
+  const [strictMode, setStrictMode] = useState(true);
 
   useEffect(() => {
     void loadPendingConfirmation().then((value) => {
@@ -66,6 +75,7 @@ export default function App() {
     setPayeeAddress(parsed.payeeAddress);
     setMerchant(parsed.payeeName);
     setAmount(parsed.amount ? String(parsed.amount) : '120');
+    void recordMerchantVisit(parsed.payeeAddress).then(setRepeatVisitCount);
     setStep('amount');
   };
 
@@ -164,6 +174,7 @@ export default function App() {
         savedAmount={Number(amount)}
         onCancel={() => void cancelAndSave()}
         onProceed={() => void proceed()}
+        strictMode={strictMode}
       />
     );
   }
@@ -229,6 +240,10 @@ export default function App() {
         />
         <RupeeText style={styles.amount}>₹{amount}</RupeeText>
         <RupeeNotePurse amount={Number(amount) || 0} />
+        <MoodSelector value={mood} onChange={setMood} />
+        <TimeCostMirror amount={Number(amount) || 0} hourlyIncome={100} />
+        <RegretCheckPin />
+        <Text style={styles.repeat}>Repeat visit: {repeatVisitCount}</Text>
         <Pressable style={styles.primary} onPress={() => void evaluate()}>
           <Text style={styles.primaryText}>Check Spend Risk</Text>
         </Pressable>
@@ -236,38 +251,25 @@ export default function App() {
     );
   }
 
-  if (!permission?.granted) {
+  if (step === 'home') {
     return (
-      <View style={styles.container}>
-        <Text style={styles.title}>Scan a UPI QR</Text>
-        <Pressable style={styles.primary} onPress={() => void requestPermission()}>
-          <Text style={styles.primaryText}>Allow Camera</Text>
-        </Pressable>
-        <TextInput
-          accessibilityLabel="UPI URI"
-          value={manualUri}
-          onChangeText={setManualUri}
-          placeholder="upi://pay?pa=..."
-          style={styles.input}
-        />
-        <Pressable style={styles.primary} onPress={() => acceptUri(manualUri)}>
-          <Text style={styles.primaryText}>Use URI</Text>
-        </Pressable>
-      </View>
+      <HomeScreen
+        remainingBudget={100}
+        savedByPausing={240}
+        onScan={() => setStep('scan')}
+      />
     );
   }
 
   return (
-    <View style={styles.cameraContainer}>
-      <CameraView
-        style={StyleSheet.absoluteFill}
-        barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
-        onBarcodeScanned={({ data }) => acceptUri(data)}
-      />
-      <View style={styles.cameraOverlay}>
-        <Text style={styles.cameraTitle}>Scan UPI QR</Text>
-      </View>
-    </View>
+    <QRScannerScreen
+      permissionGranted={Boolean(permission?.granted)}
+      requestPermission={() => void requestPermission()}
+      manualUri={manualUri}
+      onManualUriChange={setManualUri}
+      onUseUri={() => acceptUri(manualUri)}
+      onBarcodeScanned={acceptUri}
+    />
   );
 }
 
@@ -352,5 +354,9 @@ const styles = StyleSheet.create({
     marginTop: 16,
     textAlign: 'center',
     color: '#166534',
+  },
+  repeat: {
+    marginTop: 12,
+    color: '#475569',
   },
 });

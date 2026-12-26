@@ -4,7 +4,7 @@
     "slug": "vbpay",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/vbpay-logo.png",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
@@ -13,10 +13,10 @@
     "android": {
       "package": "com.vbpay.app",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "backgroundColor": "#0F172A",
+        "foregroundImage": "./assets/vbpay-adaptive.png",
+        "backgroundImage": "./assets/vbpay-adaptive.png",
+        "monochromeImage": "./assets/vbpay-adaptive.png"
       },
       "predictiveBackGestureEnabled": false,
       "permissions": [
@@ -25,7 +25,12 @@
       ]
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/vbpay-logo.png"
+    },
+    "splash": {
+      "image": "./assets/vbpay-logo.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0F172A"
     },
     "plugins": [
       [

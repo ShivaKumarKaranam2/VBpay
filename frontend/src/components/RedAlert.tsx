@@ -1,14 +1,24 @@
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useState } from 'react';
+import {
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 
 export function RedAlert({
   savedAmount,
   onCancel,
   onProceed,
+  strictMode = false,
 }: {
   savedAmount: number;
   onCancel: () => void;
   onProceed: () => void;
+  strictMode?: boolean;
 }) {
+  const [justification, setJustification] = useState('');
   return (
     <View style={styles.container}>
       <Text style={styles.icon}>×</Text>
@@ -17,6 +27,15 @@ export function RedAlert({
         This spend crosses your daily safety limit. You can cancel now or continue
         only if it is an emergency.
       </Text>
+      {strictMode ? (
+        <TextInput
+          accessibilityLabel="Emergency justification"
+          value={justification}
+          onChangeText={setJustification}
+          placeholder="Optional emergency / justification"
+          style={styles.input}
+        />
+      ) : null}
       <TouchableOpacity testID="cancel-save" style={styles.primary} onPress={onCancel}>
         <Text style={styles.primaryText}>Cancel & Save ₹{savedAmount}</Text>
       </TouchableOpacity>
@@ -74,5 +93,14 @@ const styles = StyleSheet.create({
     color: '#991B1B',
     textAlign: 'center',
     fontWeight: '700',
+  },
+  input: {
+    width: '100%',
+    marginBottom: 12,
+    padding: 14,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#FCA5A5',
+    backgroundColor: '#FFFFFF',
   },
 });

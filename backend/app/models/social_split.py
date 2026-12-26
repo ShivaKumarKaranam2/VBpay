@@ -1,7 +1,7 @@
 from datetime import datetime
 from uuid import uuid4
 
-from sqlalchemy import DateTime, JSON, String
+from sqlalchemy import JSON, DateTime, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
@@ -10,7 +10,11 @@ from app.db.base import Base
 class SocialSplit(Base):
     __tablename__ = "social_splits"
 
-    id: Mapped[str] = mapped_column(String, primary_key=True, default=lambda: str(uuid4()))
+    id: Mapped[str] = mapped_column(
+        String,
+        primary_key=True,
+        default=lambda: str(uuid4()),
+    )
     user_id: Mapped[str] = mapped_column(String, nullable=False)
     transaction_id: Mapped[str | None] = mapped_column(String, nullable=True)
     participants: Mapped[list[str]] = mapped_column(JSON, default=list)

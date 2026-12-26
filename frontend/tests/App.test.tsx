@@ -33,6 +33,9 @@ describe('VBpay demo loop', () => {
     const { getByLabelText, getByText } = await render(<App />);
 
     await act(async () => {
+      fireEvent.press(getByText('QR Scan'));
+    });
+    await act(async () => {
       fireEvent.changeText(
         getByLabelText('UPI URI'),
         'upi://pay?pa=merchant@upi&pn=Coffee%20Shop&am=120&cu=INR',

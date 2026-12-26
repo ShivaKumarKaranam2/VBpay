@@ -1,7 +1,11 @@
 from app.schemas.common import Mood
 
 
-def deterministic_risk(amount: float, daily_budget: float, mood: Mood) -> tuple[float, str]:
+def deterministic_risk(
+    amount: float,
+    daily_budget: float,
+    mood: Mood,
+) -> tuple[float, str]:
     over_budget = amount > daily_budget
     mood_risk = {
         Mood.stressed: 0.20,

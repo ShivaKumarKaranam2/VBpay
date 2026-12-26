@@ -11,7 +11,11 @@ class MerchantCache(Base):
     __tablename__ = "merchant_cache"
     __table_args__ = (UniqueConstraint("user_id", "merchant_upi_id"),)
 
-    id: Mapped[str] = mapped_column(String, primary_key=True, default=lambda: str(uuid4()))
+    id: Mapped[str] = mapped_column(
+        String,
+        primary_key=True,
+        default=lambda: str(uuid4()),
+    )
     user_id: Mapped[str] = mapped_column(String, nullable=False)
     merchant_upi_id: Mapped[str] = mapped_column(String, nullable=False)
     merchant_name: Mapped[str] = mapped_column(String, nullable=False)

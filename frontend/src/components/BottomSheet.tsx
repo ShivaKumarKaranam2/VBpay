@@ -12,7 +12,7 @@ export function BottomSheet({
 }) {
   return (
     <Modal transparent visible={visible} animationType="slide" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose} />
+      <Pressable testID="bottom-sheet-backdrop" style={styles.backdrop} onPress={onClose} />
       <View style={styles.sheet}>{children}</View>
     </Modal>
   );

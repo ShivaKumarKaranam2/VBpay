@@ -11,7 +11,11 @@ class Transaction(Base):
     __tablename__ = "transactions"
     __table_args__ = (UniqueConstraint("idempotency_key"),)
 
-    id: Mapped[str] = mapped_column(String, primary_key=True, default=lambda: str(uuid4()))
+    id: Mapped[str] = mapped_column(
+        String,
+        primary_key=True,
+        default=lambda: str(uuid4()),
+    )
     user_id: Mapped[str | None] = mapped_column(String, nullable=True)
     idempotency_key: Mapped[str] = mapped_column(String, nullable=False)
     amount: Mapped[float] = mapped_column(Numeric(12, 2), nullable=False)
@@ -24,7 +28,10 @@ class Transaction(Base):
     longitude: Mapped[float | None] = mapped_column(Numeric(9, 6), nullable=True)
     mood: Mapped[str | None] = mapped_column(String, nullable=True)
     repeat_visit_count: Mapped[int] = mapped_column(Integer, default=0)
-    impulse_probability: Mapped[float | None] = mapped_column(Numeric(4, 3), nullable=True)
+    impulse_probability: Mapped[float | None] = mapped_column(
+        Numeric(4, 3),
+        nullable=True,
+    )
     risk_reason: Mapped[str | None] = mapped_column(String, nullable=True)
     confirmation_state: Mapped[str] = mapped_column(String, nullable=False)
     demo_data: Mapped[bool] = mapped_column(Boolean, default=False)

@@ -10,7 +10,11 @@ from app.db.base import Base
 class User(Base):
     __tablename__ = "users"
 
-    id: Mapped[str] = mapped_column(String, primary_key=True, default=lambda: str(uuid4()))
+    id: Mapped[str] = mapped_column(
+        String,
+        primary_key=True,
+        default=lambda: str(uuid4()),
+    )
     daily_budget: Mapped[float | None] = mapped_column(Numeric(12, 2), nullable=True)
     hourly_income: Mapped[float | None] = mapped_column(Numeric(12, 2), nullable=True)
     persona: Mapped[str] = mapped_column(String, default="neutral")
