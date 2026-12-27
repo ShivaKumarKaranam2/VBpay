@@ -1,11 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
+  Animated,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
+
+import { RupeeText } from './RupeeText';
 
 export function RedAlert({
   savedAmount,
@@ -15,10 +18,20 @@ export function RedAlert({
 }: {
   savedAmount: number;
   onCancel: () => void;
-  onProceed: () => void;
+  onProceed: (justification?: string) => void;
   strictMode?: boolean;
 }) {
   const [justification, setJustification] = useState('');
+  const note = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.loop(
+      Animated.timing(note, {
+        toValue: 1,
+        duration: 1200,
+        useNativeDriver: true,
+      }),
+    ).start();
+  }, [note]);
   return (
     <View style={styles.container}>
       <Text style={styles.icon}>×</Text>
@@ -27,6 +40,30 @@ export function RedAlert({
         This spend crosses your daily safety limit. You can cancel now or continue
         only if it is an emergency.
       </Text>
+      <Animated.Text
+        style={[
+          styles.flyingNote,
+          {
+            transform: [
+              {
+                translateY: note.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [24, -24],
+                }),
+              },
+            ],
+            opacity: note.interpolate({
+              inputRange: [0, 0.5, 1],
+              outputRange: [0, 1, 0],
+            }),
+          },
+        ]}
+      >
+        ₹
+      </Animated.Text>
+      <RupeeText style={styles.opportunity}>
+        Saving ₹{savedAmount} today can become a future goal.
+      </RupeeText>
       {strictMode ? (
         <TextInput
           accessibilityLabel="Emergency justification"
@@ -37,9 +74,12 @@ export function RedAlert({
         />
       ) : null}
       <TouchableOpacity testID="cancel-save" style={styles.primary} onPress={onCancel}>
-        <Text style={styles.primaryText}>Cancel & Save ₹{savedAmount}</Text>
+        <RupeeText style={styles.primaryText}>Cancel & Save ₹{savedAmount}</RupeeText>
       </TouchableOpacity>
-      <TouchableOpacity style={styles.secondary} onPress={onProceed}>
+      <TouchableOpacity
+        style={styles.secondary}
+        onPress={() => onProceed(strictMode ? justification : undefined)}
+      >
         <Text style={styles.secondaryText}>Proceed to Pay</Text>
       </TouchableOpacity>
     </View>
@@ -70,8 +110,22 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     color: '#991B1B',
   },
+  flyingNote: {
+    fontSize: 34,
+    color: '#16A34A',
+    fontWeight: '800',
+  },
+  opportunity: {
+    marginBottom: 20,
+    color: '#7F1D1D',
+    textAlign: 'center',
+    fontWeight: '700',
+  },
   primary: {
-    width: '100%',
+    position: 'absolute',
+    left: 28,
+    right: 28,
+    bottom: 36,
     padding: 18,
     borderRadius: 16,
     backgroundColor: '#16A34A',
@@ -82,7 +136,10 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   secondary: {
-    width: '100%',
+    position: 'absolute',
+    left: 28,
+    right: 28,
+    bottom: 108,
     padding: 18,
     marginTop: 12,
     borderRadius: 16,

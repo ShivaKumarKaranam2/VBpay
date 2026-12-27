@@ -27,18 +27,34 @@
     "web": {
       "favicon": "./assets/vbpay-logo.png"
     },
-    "splash": {
-      "image": "./assets/vbpay-logo.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#0F172A"
-    },
     "plugins": [
       [
         "expo-camera",
         {
           "cameraPermission": "Allow VBpay to scan UPI QR codes."
         }
-      ]
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow VBpay to attach location to spend insights."
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Allow VBpay to record quick-log voice notes.",
+          "speechRecognitionPermission": "Allow VBpay to recognize English, Hinglish, and Telugu."
+        }
+      ],
+      "react-native-maps",
+      [
+        "./plugins/vbpayAndroidPlugin",
+        {
+          "enableNotificationListener": false
+        }
+      ],
+      "expo-speech-recognition"
     ],
     "extra": {
       "eas": {

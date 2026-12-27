@@ -7,6 +7,38 @@ jest.mock('expo-camera', () => ({
   CameraView: () => null,
 }));
 
+jest.mock('expo-speech-recognition', () => ({
+  ExpoSpeechRecognitionModule: {
+    requestPermissionsAsync: jest.fn().mockResolvedValue({ granted: true }),
+    start: jest.fn(),
+  },
+  useSpeechRecognitionEvent: jest.fn(),
+}));
+
+jest.mock('expo-file-system/legacy', () => ({
+  EncodingType: { Base64: 'base64' },
+  readAsStringAsync: jest.fn().mockResolvedValue(''),
+}));
+
+jest.mock('react-native-maps', () => ({
+  __esModule: true,
+  default: () => null,
+  Marker: () => null,
+}));
+
+jest.mock('expo-location', () => ({
+  requestForegroundPermissionsAsync: jest.fn().mockResolvedValue({ granted: false }),
+  getCurrentPositionAsync: jest.fn(),
+}));
+
+jest.mock('expo-print', () => ({
+  printToFileAsync: jest.fn().mockResolvedValue({ uri: 'file:///statement.pdf' }),
+}));
+
+jest.mock('react-native-gifted-charts', () => ({
+  BarChart: () => null,
+}));
+
 jest.mock('react-native-upi-launcher', () => ({
   fetchUpiApps: jest.fn().mockResolvedValue([]),
   openUpiIntent: jest.fn().mockResolvedValue(undefined),
@@ -19,19 +51,54 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
 }));
 
 describe('VBpay demo loop', () => {
-  it('moves from URI entry to a timer-free alert', async () => {
-    globalThis.fetch = jest.fn().mockResolvedValue({
-      ok: true,
-      json: async () => ({
-        impulse_probability: 0.8,
-        alert_required: true,
-        reason: 'Impulsive mood',
-        source: 'deterministic_fallback',
-      }),
+  it('moves from onboarding through URI entry to instant risk', async () => {
+    globalThis.fetch = jest.fn().mockImplementation(async (url: string) => {
+      const persona = url.includes('/persona/submit');
+      return {
+        ok: true,
+        json: async () =>
+          persona
+            ? { persona: 'Balanced Saver', confidence: 0.8 }
+            : {
+                impulse_probability: 0.8,
+                alert_required: true,
+                reason: 'Impulsive mood',
+                source: 'deterministic_fallback',
+              },
+      };
     });
 
-    const { getByLabelText, getByText } = await render(<App />);
+    const { getByLabelText, getByText, getByTestId } = await render(<App />);
 
+    await waitFor(() => {
+      expect(getByText('Continue')).toBeTruthy();
+    });
+    await act(async () => {
+      fireEvent.press(getByText('Continue'));
+    });
+    await act(async () => {
+      fireEvent.press(getByText('Next'));
+    });
+    await act(async () => {
+      fireEvent.press(getByText('Next'));
+    });
+    await act(async () => {
+      fireEvent.press(getByText('Continue'));
+    });
+    for (let card = 0; card < 4; card += 1) {
+      await act(async () => {
+        fireEvent.press(getByText('Quick impulse now'));
+      });
+      await act(async () => {
+        fireEvent.press(getByText('Next'));
+      });
+    }
+    await act(async () => {
+      fireEvent.press(getByText('Quick impulse now'));
+    });
+    await act(async () => {
+      fireEvent.press(getByText('Start VBpay'));
+    });
     await act(async () => {
       fireEvent.press(getByText('QR Scan'));
     });
@@ -49,10 +116,9 @@ describe('VBpay demo loop', () => {
     });
     fireEvent.changeText(getByLabelText('Payment amount'), '120');
     fireEvent.press(getByText('Check Spend Risk'));
-
     await waitFor(() => {
-      expect(getByText('Cancel & Save ₹120')).toBeTruthy();
+      expect(getByText('Evaluate Spend')).toBeTruthy();
     });
-    expect(getByText('Proceed to Pay')).toBeTruthy();
+    expect(getByTestId('evaluate-spend')).toBeTruthy();
   });
 });

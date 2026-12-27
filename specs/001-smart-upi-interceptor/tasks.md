@@ -21,14 +21,14 @@ testing.
 
 - [X] T001 Create backend package structure under backend/app/, backend/tests/, and backend/scripts/ per specs/001-smart-upi-interceptor/plan.md
 - [X] T002 Create mobile package structure under mobile/app/, mobile/src/, mobile/android/, and mobile/tests/ per specs/001-smart-upi-interceptor/plan.md
-- [ ] T003 Initialize Python 3.11 project dependencies in backend/pyproject.toml
+- [X] T003 Initialize Python 3.11 project dependencies in backend/pyproject.toml
 - [X] T004 Initialize Expo/React Native dependencies in frontend/package.json
-- [ ] T005 Configure backend pytest and coverage in backend/pyproject.toml
+- [X] T005 Configure backend pytest and coverage in backend/pyproject.toml
 - [X] T006 Configure mobile Jest and React Native Testing Library in frontend/package.json
-- [ ] T007 Configure backend formatting and linting in backend/pyproject.toml
-- [ ] T008 Configure mobile formatting and linting in mobile/.eslintrc.cjs and mobile/.prettierrc
+- [X] T007 Configure backend formatting and linting in backend/pyproject.toml
+- [X] T008 Configure mobile formatting and linting in mobile/.eslintrc.cjs and mobile/.prettierrc
 - [X] T009 Create backend environment template in backend/.env.example
-- [ ] T010 Create mobile environment template in mobile/.env.example
+- [X] T010 Create mobile environment template in mobile/.env.example
 - [X] T011 Create backend application entry point in backend/app/main.py
 - [X] T012 Create mobile application entry point in frontend/App.tsx
 
@@ -50,25 +50,25 @@ testing.
 - [X] T020 Create SQLAlchemy model registration in backend/app/models/__init__.py
 - [X] T021 Create database initialization and migration entry point in backend/app/core/init_db.py
 - [X] T022 Create shared Pydantic base types and enums in backend/app/schemas/common.py
-- [ ] T023 Create shared API error schema in backend/app/schemas/errors.py
+- [X] T023 Create shared API error schema in backend/app/schemas/errors.py
 - [X] T024 Create API dependency helpers in backend/app/api/dependencies.py
 - [X] T025 Create shared theme tokens for tabular numerals, category dots, and Green/Amber/Red states in frontend/src/theme/tokens.ts
 - [X] T026 Create reusable BottomSheet component in frontend/src/components/BottomSheet.tsx
-- [ ] T027 Create theme token unit tests in mobile/tests/theme/tokens.test.ts
-- [ ] T028 Create BottomSheet interaction tests in mobile/tests/components/BottomSheet.test.tsx
+- [X] T027 Create theme token unit tests in mobile/tests/theme/tokens.test.ts
+- [X] T028 Create BottomSheet interaction tests in mobile/tests/components/BottomSheet.test.tsx
 - [X] T029 Create mobile API client in frontend/src/services/api.ts
-- [ ] T030 Create mobile persistent state store in mobile/src/state/store.ts
+- [X] T030 Create mobile persistent state store in mobile/src/state/store.ts
 - [X] T031 Create mobile pending-confirmation persistence service in frontend/src/services/pendingConfirmation.ts
-- [ ] T032 Create mobile navigation types in mobile/app/navigation/types.ts
-- [ ] T033 Create four-tab navigator shell in mobile/app/navigation/TabNavigator.tsx
-- [ ] T034 Create root navigator and profile route in mobile/app/navigation/AppNavigator.tsx
-- [ ] T035 Create shared screen layout component in mobile/src/components/ScreenLayout.tsx
+- [X] T032 Create mobile navigation types in mobile/app/navigation/types.ts
+- [X] T033 Create four-tab navigator shell in mobile/app/navigation/TabNavigator.tsx
+- [X] T034 Create root navigator and profile route in mobile/app/navigation/AppNavigator.tsx
+- [X] T035 Create shared screen layout component in mobile/src/components/ScreenLayout.tsx
 - [X] T036 Create shared rupee text component with `fontVariant: ['tabular-nums']` in frontend/src/components/RupeeText.tsx
-- [ ] T037 Create shared state badge component with icon and label in mobile/src/components/StateBadge.tsx
-- [ ] T038 Create shared category dot component in mobile/src/components/CategoryDot.tsx
+- [X] T037 Create shared state badge component with icon and label in mobile/src/components/StateBadge.tsx
+- [X] T038 Create shared category dot component in mobile/src/components/CategoryDot.tsx
 - [X] T039 Create demo seed script in backend/scripts/seed_demo.py
-- [ ] T040 Create backend database test fixture in backend/tests/conftest.py
-- [ ] T041 Create mobile test setup in mobile/tests/setup.ts
+- [X] T040 Create backend database test fixture in backend/tests/conftest.py
+- [X] T041 Create mobile test setup in mobile/tests/setup.ts
 
 **Checkpoint**: Shared infrastructure is ready; user-story phases can proceed.
 
@@ -84,22 +84,22 @@ answers, and reach Home without location or notification permission.
 
 ### Tests for User Story 1
 
-- [ ] T042 [P] [US1] Add onboarding navigation test in mobile/tests/screens/OnboardingFlow.test.tsx
-- [ ] T043 [P] [US1] Add optional permission decline test in mobile/tests/screens/PrivacyTrustScreen.test.tsx
-- [ ] T044 [P] [US1] Add persona skip/default test in mobile/tests/screens/PersonaQuizScreen.test.tsx
+- [X] T042 [P] [US1] Add onboarding navigation test in mobile/tests/screens/OnboardingFlow.test.tsx
+- [X] T043 [P] [US1] Add optional permission decline test in mobile/tests/screens/PrivacyTrustScreen.test.tsx
+- [X] T044 [P] [US1] Add persona skip/default test in mobile/tests/screens/PersonaQuizScreen.test.tsx
 
 ### Implementation for User Story 1
 
-- [ ] T045 [P] [US1] Create screen 01 Splash in mobile/app/screens/01_SplashScreen.tsx
-- [ ] T046 [P] [US1] Create screen 02 three-card intro in mobile/app/screens/02_IntroCarouselScreen.tsx
-- [ ] T047 [P] [US1] Create screen 03 privacy trust and persona quiz container in mobile/app/screens/03_PrivacyPersonaScreen.tsx
-- [ ] T048 [US1] Create five-card persona quiz component in mobile/src/components/MoneyPersonaQuiz.tsx
-- [ ] T049 [US1] Add persona outcome mapping for Impulse Sprinter, Social Spender, Comfort Buyer, Balanced Saver, and neutral default in mobile/src/services/persona.ts
-- [ ] T050 [US1] Add permission pre-framing copy and optionality state in mobile/src/services/permissions.ts
-- [ ] T051 [US1] Wire screen 01-03 navigation in mobile/app/navigation/AppNavigator.tsx
-- [ ] T052 [US1] Persist onboarding completion and selected persona in mobile/src/state/store.ts
-- [ ] T053 [US1] Add manual-entry fallback when optional permissions are declined in mobile/app/screens/03_PrivacyPersonaScreen.tsx
-- [ ] T054 [US1] Add onboarding accessibility labels and focus order in mobile/app/screens/01_SplashScreen.tsx, mobile/app/screens/02_IntroCarouselScreen.tsx, and mobile/app/screens/03_PrivacyPersonaScreen.tsx
+- [X] T045 [P] [US1] Create screen 01 Splash in mobile/app/screens/01_SplashScreen.tsx
+- [X] T046 [P] [US1] Create screen 02 three-card intro in mobile/app/screens/02_IntroCarouselScreen.tsx
+- [X] T047 [P] [US1] Create screen 03 privacy trust and persona quiz container in mobile/app/screens/03_PrivacyPersonaScreen.tsx
+- [X] T048 [US1] Create five-card persona quiz component in mobile/src/components/MoneyPersonaQuiz.tsx
+- [X] T049 [US1] Add persona outcome mapping for Impulse Sprinter, Social Spender, Comfort Buyer, Balanced Saver, and neutral default in mobile/src/services/persona.ts
+- [X] T050 [US1] Add permission pre-framing copy and optionality state in mobile/src/services/permissions.ts
+- [X] T051 [US1] Wire screen 01-03 navigation in mobile/app/navigation/AppNavigator.tsx
+- [X] T052 [US1] Persist onboarding completion and selected persona in mobile/src/state/store.ts
+- [X] T053 [US1] Add manual-entry fallback when optional permissions are declined in mobile/app/screens/03_PrivacyPersonaScreen.tsx
+- [X] T054 [US1] Add onboarding accessibility labels and focus order in mobile/app/screens/01_SplashScreen.tsx, mobile/app/screens/02_IntroCarouselScreen.tsx, and mobile/app/screens/03_PrivacyPersonaScreen.tsx
 
 **Checkpoint**: User Story 1 works independently and reaches Home without required
 optional permissions.
@@ -136,7 +136,7 @@ deduplicated paid/cancelled confirmation.
 
 ### Mobile for User Story 2
 
-- [ ] T069 [P] [US2] Create screen 04 Home in mobile/app/screens/04_HomeScreen.tsx
+- [X] T069 [P] [US2] Create screen 04 Home in mobile/app/screens/04_HomeScreen.tsx
 - [X] T070 [P] [US2] Implement screen 05 QR Scanner flow in frontend/App.tsx
 - [X] T071 [P] [US2] Implement screen 06 Amount & Purse flow in frontend/App.tsx
 - [X] T072 [P] [US2] Implement screen 07 Instant Risk Check flow in frontend/App.tsx
@@ -147,16 +147,16 @@ deduplicated paid/cancelled confirmation.
 - [X] T077 [US2] Create native UPI app discovery and handoff service in frontend/src/services/upiHandoff.ts
 - [X] T078 [US2] Create greedy Indian rupee note-purse component for ₹500, ₹200, ₹100, ₹50, ₹20, and ₹10 in frontend/src/components/RupeeNotePurse.tsx
 - [X] T079 [US2] Add rupee note-purse greedy-denomination tests in frontend/tests/RupeeNotePurse.test.tsx
-- [ ] T080 [US2] Create live time-cost and 10-year mirror component in mobile/src/components/TimeCostMirror.tsx
-- [ ] T081 [US2] Create one-tap mood selector component in mobile/src/components/MoodSelector.tsx
-- [ ] T082 [US2] Create merchant memory and repeat-visit service in mobile/src/services/merchantMemory.ts
-- [ ] T083 [US2] Add 24-hour regret-check pin component in mobile/src/components/RegretCheckPin.tsx
-- [ ] T084 [US2] Wire Home, Scanner, Amount, Risk, Alert, Handoff, and Confirmation routes in mobile/app/navigation/AppNavigator.tsx
+- [X] T080 [US2] Create live time-cost and 10-year mirror component in mobile/src/components/TimeCostMirror.tsx
+- [X] T081 [US2] Create one-tap mood selector component in mobile/src/components/MoodSelector.tsx
+- [X] T082 [US2] Create merchant memory and repeat-visit service in mobile/src/services/merchantMemory.ts
+- [X] T083 [US2] Add 24-hour regret-check pin component in mobile/src/components/RegretCheckPin.tsx
+- [X] T084 [US2] Wire Home, Scanner, Amount, Risk, Alert, Handoff, and Confirmation routes in mobile/app/navigation/AppNavigator.tsx
 - [X] T085 [US2] Add pending confirmation resume and deduplication flow in frontend/src/services/pendingConfirmation.ts
-- [ ] T086 [US2] Add Home remaining-budget ring, saved-by-pausing counter, and thumb-zone QR action in mobile/app/screens/04_HomeScreen.tsx
-- [ ] T087 [US2] Add QR scanner remaining-budget pill and voice-mic placement in mobile/app/screens/05_QRScannerScreen.tsx
+- [X] T086 [US2] Add Home remaining-budget ring, saved-by-pausing counter, and thumb-zone QR action in mobile/app/screens/04_HomeScreen.tsx
+- [X] T087 [US2] Add QR scanner remaining-budget pill and voice-mic placement in mobile/app/screens/05_QRScannerScreen.tsx
 - [X] T088 [US2] Add full-screen timer-free alert with primary Cancel & Save and secondary Proceed in frontend/src/components/RedAlert.tsx
-- [ ] T089 [US2] Add strict-mode optional Emergency/Justification tag in mobile/app/screens/08_RedAlertScreen.tsx
+- [X] T089 [US2] Add strict-mode optional Emergency/Justification tag in mobile/app/screens/08_RedAlertScreen.tsx
 - [X] T090 [US2] Add supported UPI app bottom sheet in frontend/src/components/BottomSheet.tsx
 - [X] T091 [US2] Add paid/cancelled confirmation bottom sheet in frontend/App.tsx
 
@@ -174,24 +174,24 @@ and exported PDF.
 
 ### Tests for User Story 3
 
-- [ ] T092 [P] [US3] Add statements endpoint unit tests in backend/tests/unit/test_statements.py
-- [ ] T093 [P] [US3] Add statement-period aggregation tests in backend/tests/unit/test_statement_service.py
-- [ ] T094 [P] [US3] Add statements and spend-map screen tests in mobile/tests/screens/StatementsSpendMap.test.tsx
+- [X] T092 [P] [US3] Add statements endpoint unit tests in backend/tests/unit/test_statements.py
+- [X] T093 [P] [US3] Add statement-period aggregation tests in backend/tests/unit/test_statement_service.py
+- [X] T094 [P] [US3] Add statements and spend-map screen tests in mobile/tests/screens/StatementsSpendMap.test.tsx
 
 ### Implementation for User Story 3
 
-- [ ] T095 [P] [US3] Create statement Pydantic schemas in backend/app/schemas/statement.py
-- [ ] T096 [US3] Create statement aggregation service in backend/app/services/statement_service.py
-- [ ] T097 [US3] Create statement endpoint in backend/app/api/statements.py
-- [ ] T098 [US3] Register statement route in backend/app/main.py
-- [ ] T099 [P] [US3] Create screen 11 Statements & Spend Map in mobile/app/screens/11_StatementsSpendMapScreen.tsx
-- [ ] T100 [US3] Add location capture and geo-tagging service in mobile/src/services/location.ts
-- [ ] T101 [US3] Add Daily/Weekly/Monthly/Yearly statement selector in mobile/app/screens/11_StatementsSpendMapScreen.tsx
-- [ ] T102 [US3] Add daily trail, danger zones, cluster heatmap, commute/leisure split, burn-rate forecast, and day-of-week radar in mobile/app/screens/11_StatementsSpendMapScreen.tsx
-- [ ] T103 [US3] Add bank-style PDF rendering with expo-print in mobile/src/services/statementPdf.ts
-- [ ] T104 [US3] Add shared category palette to statement, map, and PDF rendering in mobile/src/theme/categoryPalette.ts
-- [ ] T105 [US3] Add statement and map API adapter in mobile/src/services/statements.ts
-- [ ] T106 [US3] Add statement PDF export test in mobile/tests/services/statementPdf.test.ts
+- [X] T095 [P] [US3] Create statement Pydantic schemas in backend/app/schemas/statement.py
+- [X] T096 [US3] Create statement aggregation service in backend/app/services/statement_service.py
+- [X] T097 [US3] Create statement endpoint in backend/app/api/statements.py
+- [X] T098 [US3] Register statement route in backend/app/main.py
+- [X] T099 [P] [US3] Create screen 11 Statements & Spend Map in mobile/app/screens/11_StatementsSpendMapScreen.tsx
+- [X] T100 [US3] Add location capture and geo-tagging service in mobile/src/services/location.ts
+- [X] T101 [US3] Add Daily/Weekly/Monthly/Yearly statement selector in mobile/app/screens/11_StatementsSpendMapScreen.tsx
+- [X] T102 [US3] Add daily trail, danger zones, cluster heatmap, commute/leisure split, burn-rate forecast, and day-of-week radar in mobile/app/screens/11_StatementsSpendMapScreen.tsx
+- [X] T103 [US3] Add bank-style PDF rendering with expo-print in mobile/src/services/statementPdf.ts
+- [X] T104 [US3] Add shared category palette to statement, map, and PDF rendering in mobile/src/theme/categoryPalette.ts
+- [X] T105 [US3] Add statement and map API adapter in mobile/src/services/statements.ts
+- [X] T106 [US3] Add statement PDF export test in mobile/tests/services/statementPdf.test.ts
 
 **Checkpoint**: User Story 3 works independently for period selection, map visualization,
 and PDF export.
@@ -208,21 +208,21 @@ projection, update a goal, and create a round-up or social split.
 
 ### Tests for User Story 4
 
-- [ ] T107 [P] [US4] Add savings projection unit tests in mobile/tests/services/savingsProjection.test.ts
-- [ ] T108 [P] [US4] Add round-up and social split service tests in mobile/tests/services/savingsLedger.test.ts
-- [ ] T109 [P] [US4] Add Intelligence & Savings screen tests in mobile/tests/screens/IntelligenceSavings.test.tsx
+- [X] T107 [P] [US4] Add savings projection unit tests in mobile/tests/services/savingsProjection.test.ts
+- [X] T108 [P] [US4] Add round-up and social split service tests in mobile/tests/services/savingsLedger.test.ts
+- [X] T109 [P] [US4] Add Intelligence & Savings screen tests in mobile/tests/screens/IntelligenceSavings.test.tsx
 
 ### Implementation for User Story 4
 
-- [ ] T110 [P] [US4] Create screen 12 Intelligence & Savings in mobile/app/screens/12_IntelligenceSavingsScreen.tsx
-- [ ] T111 [US4] Create no-spend streak calendar component in mobile/src/components/NoSpendStreakCalendar.tsx
-- [ ] T112 [US4] Create skipped-spend SIP projection service in mobile/src/services/savingsProjection.ts
-- [ ] T113 [US4] Create goal visualizer component in mobile/src/components/GoalVisualizer.tsx
-- [ ] T114 [US4] Create round-up shadow ledger service in mobile/src/services/roundupLedger.ts
-- [ ] T115 [US4] Create social split tracker service in mobile/src/services/socialSplits.ts
-- [ ] T116 [US4] Add no-spend, projection, goal, round-up, and social split UI sections to mobile/app/screens/12_IntelligenceSavingsScreen.tsx
-- [ ] T117 [US4] Add explicit demo-data labels to round-up and social split views in mobile/app/screens/12_IntelligenceSavingsScreen.tsx
-- [ ] T118 [US4] Persist savings and social split state in mobile/src/state/store.ts
+- [X] T110 [P] [US4] Create screen 12 Intelligence & Savings in mobile/app/screens/12_IntelligenceSavingsScreen.tsx
+- [X] T111 [US4] Create no-spend streak calendar component in mobile/src/components/NoSpendStreakCalendar.tsx
+- [X] T112 [US4] Create skipped-spend SIP projection service in mobile/src/services/savingsProjection.ts
+- [X] T113 [US4] Create goal visualizer component in mobile/src/components/GoalVisualizer.tsx
+- [X] T114 [US4] Create round-up shadow ledger service in mobile/src/services/roundupLedger.ts
+- [X] T115 [US4] Create social split tracker service in mobile/src/services/socialSplits.ts
+- [X] T116 [US4] Add no-spend, projection, goal, round-up, and social split UI sections to mobile/app/screens/12_IntelligenceSavingsScreen.tsx
+- [X] T117 [US4] Add explicit demo-data labels to round-up and social split views in mobile/app/screens/12_IntelligenceSavingsScreen.tsx
+- [X] T118 [US4] Persist savings and social split state in mobile/src/state/store.ts
 
 **Checkpoint**: User Story 4 works independently with visible assumptions and demo labels.
 
@@ -238,43 +238,43 @@ voice input, change settings, and receive only approved local payment notificati
 
 ### Tests for User Story 5
 
-- [ ] T119 [P] [US5] Add voice-parse endpoint unit tests in backend/tests/unit/test_voice_parse.py
-- [ ] T120 [P] [US5] Add coach-chat endpoint unit tests in backend/tests/unit/test_coach_chat.py
-- [ ] T121 [P] [US5] Add persona-submit endpoint unit tests in backend/tests/unit/test_persona_submit.py
-- [ ] T122 [P] [US5] Add notification parser unit tests for approved debit/credit messages in mobile/android/app/src/test/java/com/vbpay/native/NotificationParserTest.kt
-- [ ] T123 [P] [US5] Add notification parser rejection tests for OTPs and non-payment apps in mobile/android/app/src/test/java/com/vbpay/native/NotificationParserTest.kt
-- [ ] T124 [P] [US5] Add coach and persona screen tests in mobile/tests/screens/CoachPersona.test.tsx
-- [ ] T125 [P] [US5] Add profile/settings persistence tests in mobile/tests/screens/ProfileSettings.test.tsx
+- [X] T119 [P] [US5] Add voice-parse endpoint unit tests in backend/tests/unit/test_voice_parse.py
+- [X] T120 [P] [US5] Add coach-chat endpoint unit tests in backend/tests/unit/test_coach_chat.py
+- [X] T121 [P] [US5] Add persona-submit endpoint unit tests in backend/tests/unit/test_persona_submit.py
+- [X] T122 [P] [US5] Add notification parser unit tests for approved debit/credit messages in mobile/android/app/src/test/java/com/vbpay/native/NotificationParserTest.kt
+- [X] T123 [P] [US5] Add notification parser rejection tests for OTPs and non-payment apps in mobile/android/app/src/test/java/com/vbpay/native/NotificationParserTest.kt
+- [X] T124 [P] [US5] Add coach and persona screen tests in mobile/tests/screens/CoachPersona.test.tsx
+- [X] T125 [P] [US5] Add profile/settings persistence tests in mobile/tests/screens/ProfileSettings.test.tsx
 
 ### Backend for User Story 5
 
-- [ ] T126 [P] [US5] Create voice-parse Pydantic schema in backend/app/schemas/voice.py
-- [ ] T127 [P] [US5] Create coach-chat Pydantic schema in backend/app/schemas/coach.py
-- [ ] T128 [P] [US5] Create persona-submit Pydantic schema in backend/app/schemas/persona.py
-- [ ] T129 [US5] Create Sarvam STT voice parsing service in backend/app/services/voice_parser.py
-- [ ] T130 [US5] Create `sarvam-105b` tool-calling coach service in backend/app/services/coach_service.py
-- [ ] T131 [US5] Create persona scoring service in backend/app/services/persona_service.py
-- [ ] T132 [US5] Create voice-parse endpoint in backend/app/api/voice_parse.py
-- [ ] T133 [US5] Create coach-chat endpoint in backend/app/api/coach_chat.py
-- [ ] T134 [US5] Create persona-submit endpoint in backend/app/api/persona_submit.py
-- [ ] T135 [US5] Register voice, coach, and persona routes in backend/app/main.py
+- [X] T126 [P] [US5] Create voice-parse Pydantic schema in backend/app/schemas/voice.py
+- [X] T127 [P] [US5] Create coach-chat Pydantic schema in backend/app/schemas/coach.py
+- [X] T128 [P] [US5] Create persona-submit Pydantic schema in backend/app/schemas/persona.py
+- [X] T129 [US5] Create Sarvam STT voice parsing service in backend/app/services/voice_parser.py
+- [X] T130 [US5] Create `sarvam-105b` tool-calling coach service in backend/app/services/coach_service.py
+- [X] T131 [US5] Create persona scoring service in backend/app/services/persona_service.py
+- [X] T132 [US5] Create voice-parse endpoint in backend/app/api/voice_parse.py
+- [X] T133 [US5] Create coach-chat endpoint in backend/app/api/coach_chat.py
+- [X] T134 [US5] Create persona-submit endpoint in backend/app/api/persona_submit.py
+- [X] T135 [US5] Register voice, coach, and persona routes in backend/app/main.py
 
 ### Mobile for User Story 5
 
-- [ ] T136 [P] [US5] Create screen 13 AI Coach & Persona in mobile/app/screens/13_AICoachScreen.tsx
-- [ ] T137 [P] [US5] Create screen 14 Profile & Settings in mobile/app/screens/14_ProfileSettingsScreen.tsx
-- [ ] T138 [US5] Create voice quick-log service for English, Hinglish, and Telugu in mobile/src/services/voiceQuickLog.ts
-- [ ] T139 [US5] Create persona-adaptive coach UI in mobile/app/screens/13_AICoachScreen.tsx
-- [ ] T140 [US5] Create profile settings service for budget, income, Strict Mode, goal, and listener toggle in mobile/src/services/profileSettings.ts
-- [ ] T141 [US5] Add logout state revocation in mobile/src/services/logout.ts
-- [ ] T142 [US5] Add Android 11+ `<queries>` declarations for PhonePe, GPay, Paytm, and BHIM in mobile/android/app/src/main/AndroidManifest.xml
-- [ ] T143 [US5] Create local-only notification regex parser in mobile/android/app/src/main/java/com/vbpay/native/NotificationParser.kt
-- [ ] T144 [US5] Create optional NotificationListenerService in mobile/android/app/src/main/java/com/vbpay/native/NotificationListenerService.kt
-- [ ] T145 [US5] Create React Native notification bridge that exposes only parsed fields in mobile/src/native/NotificationListenerBridge.ts
-- [ ] T146 [US5] Add package allowlist and debit/credit keyword checks to mobile/android/app/src/main/java/com/vbpay/native/NotificationParser.kt
-- [ ] T147 [US5] Add raw-string discard and no-network guarantee to mobile/android/app/src/main/java/com/vbpay/native/NotificationListenerService.kt
-- [ ] T148 [US5] Add notification listener permission toggle to mobile/app/screens/14_ProfileSettingsScreen.tsx
-- [ ] T149 [US5] Wire screens 13-14 and persona/coach/settings routes in mobile/app/navigation/AppNavigator.tsx
+- [X] T136 [P] [US5] Create screen 13 AI Coach & Persona in mobile/app/screens/13_AICoachScreen.tsx
+- [X] T137 [P] [US5] Create screen 14 Profile & Settings in mobile/app/screens/14_ProfileSettingsScreen.tsx
+- [X] T138 [US5] Create voice quick-log service for English, Hinglish, and Telugu in mobile/src/services/voiceQuickLog.ts
+- [X] T139 [US5] Create persona-adaptive coach UI in mobile/app/screens/13_AICoachScreen.tsx
+- [X] T140 [US5] Create profile settings service for budget, income, Strict Mode, goal, and listener toggle in mobile/src/services/profileSettings.ts
+- [X] T141 [US5] Add logout state revocation in mobile/src/services/logout.ts
+- [X] T142 [US5] Add Android 11+ `<queries>` declarations for PhonePe, GPay, Paytm, and BHIM in mobile/android/app/src/main/AndroidManifest.xml
+- [X] T143 [US5] Create local-only notification regex parser in mobile/android/app/src/main/java/com/vbpay/native/NotificationParser.kt
+- [X] T144 [US5] Create optional NotificationListenerService in mobile/android/app/src/main/java/com/vbpay/native/NotificationListenerService.kt
+- [X] T145 [US5] Create React Native notification bridge that exposes only parsed fields in mobile/src/native/NotificationListenerBridge.ts
+- [X] T146 [US5] Add package allowlist and debit/credit keyword checks to mobile/android/app/src/main/java/com/vbpay/native/NotificationParser.kt
+- [X] T147 [US5] Add raw-string discard and no-network guarantee to mobile/android/app/src/main/java/com/vbpay/native/NotificationListenerService.kt
+- [X] T148 [US5] Add notification listener permission toggle to mobile/app/screens/14_ProfileSettingsScreen.tsx
+- [X] T149 [US5] Wire screens 13-14 and persona/coach/settings routes in mobile/app/navigation/AppNavigator.tsx
 
 **Checkpoint**: User Story 5 works independently with approved model routing, persona
 adaptation, and local-only notification rejection.
@@ -285,18 +285,18 @@ adaptation, and local-only notification rejection.
 
 **Purpose**: Final consistency, privacy, reliability, and validation checks.
 
-- [ ] T150 [P] Add backend API contract test for all endpoints in backend/tests/contract/test_openapi_contract.py
-- [ ] T151 [P] Add mobile navigation smoke test for all 14 screens in mobile/tests/navigation/AllScreens.test.tsx
-- [ ] T152 [P] Add shared theme compliance test for tabular numerals and state labels in mobile/tests/theme/fintechCraft.test.ts
-- [ ] T153 [P] Add privacy boundary test proving raw notification text is never sent in mobile/tests/native/NotificationPrivacy.test.ts
-- [ ] T154 Add demo-data labeling audit in backend/scripts/seed_demo.py and mobile/src/components/DemoDataBadge.tsx
-- [ ] T155 Add API error handling and request logging in backend/app/api/errors.py
-- [ ] T156 Add mobile error boundary and retry state in mobile/src/components/AppErrorBoundary.tsx
-- [ ] T157 Add accessibility audit for screen 01-14 in mobile/tests/navigation/Accessibility.test.tsx
-- [ ] T158 Add quickstart end-to-end validation script in specs/001-smart-upi-interceptor/quickstart.md
-- [ ] T159 Run backend test suite from backend/ with pytest
-- [ ] T160 Run mobile test suite from mobile/ with npm test
-- [ ] T161 Run quickstart validation from specs/001-smart-upi-interceptor/quickstart.md
+- [X] T150 [P] Add backend API contract test for all endpoints in backend/tests/contract/test_openapi_contract.py
+- [X] T151 [P] Add mobile navigation smoke test for all 14 screens in mobile/tests/navigation/AllScreens.test.tsx
+- [X] T152 [P] Add shared theme compliance test for tabular numerals and state labels in mobile/tests/theme/fintechCraft.test.ts
+- [X] T153 [P] Add privacy boundary test proving raw notification text is never sent in mobile/tests/native/NotificationPrivacy.test.ts
+- [X] T154 Add demo-data labeling audit in backend/scripts/seed_demo.py and mobile/src/components/DemoDataBadge.tsx
+- [X] T155 Add API error handling and request logging in backend/app/api/errors.py
+- [X] T156 Add mobile error boundary and retry state in mobile/src/components/AppErrorBoundary.tsx
+- [X] T157 Add accessibility audit for screen 01-14 in mobile/tests/navigation/Accessibility.test.tsx
+- [X] T158 Add quickstart end-to-end validation script in specs/001-smart-upi-interceptor/quickstart.md
+- [X] T159 Run backend test suite from backend/ with pytest
+- [X] T160 Run mobile test suite from mobile/ with npm test
+- [X] T161 Run quickstart validation from specs/001-smart-upi-interceptor/quickstart.md
 
 ---
 
@@ -432,3 +432,25 @@ T137 Profile & Settings screen
 - Tests are included because endpoint unit tests and notification parser unit tests were
   explicitly requested.
 - Stop at each checkpoint and verify the story independently before continuing.
+
+---
+
+## Phase 9: Convergence
+
+- [X] T162 **CRITICAL** Route English, Hinglish, and Telugu voice quick-log through Sarvam STT and preserve explicit parse failure handling per Constitution IV and FR-036 (contradicts)
+- [X] T163 **CRITICAL** Apply `fontVariant: ['tabular-nums']` to every rupee figure and place QR Scan, Voice Mic, Pay, and Cancel controls in the bottom 35% per Constitution V (contradicts)
+- [X] T164 **CRITICAL** Separate demo seed values from live account values and label every mock or seeded financial display per Constitution VI and FR-038 (contradicts)
+- [X] T165 Implement a dynamic Green→Amber→Red daily-limit ring with icon and crisp state label per FR-006 and US2/AC3 (partial)
+- [X] T166 Infer merchant category and repeat-visit context from merchant identity/location and allow user correction per FR-012 (partial)
+- [X] T167 Add opportunity-cost explanation and flying-rupee save feedback to the timer-free Red Alert while preserving both actions per FR-017 (partial)
+- [X] T168 Remove the hardcoded UPI app fallback and show only discovered installed supported apps with a clear empty state per FR-019 and US2/AC5 (partial)
+- [X] T169 Implement real Daily/Weekly/Monthly/Yearly statement entries, category breakdown, geo-tagged records, map trail/geofences/heatmap, and PDF entries per FR-022–FR-024 and US3 (partial)
+- [X] T170 Implement persisted no-spend calendar, assumptions-visible SIP projection, target/saved/remaining goal progress, round-up ledger, and social split records per FR-025–FR-029 and US4 (partial)
+- [X] T171 Execute approved wallet tools in `sarvam-105b` coach responses and ground answers in available wallet data/persona per FR-030–FR-031 and US5/AC1 (partial)
+- [X] T172 Persist daily budget, hourly income, Strict Mode, primary goal, and listener setting across restart per FR-032 and FR-039 (partial)
+- [X] T173 Clear pending confirmation and private local stores on logout so the current user's private wallet data is revoked per FR-040 and US5/AC4 (partial)
+- [X] T174 Persist the 24-hour regret check and emergency/justification tag with the pending transaction decision per FR-013 and FR-018 (partial)
+- [X] T175 Add Kotlin unit tests for approved debit/credit messages plus OTP, unrelated package, and unrelated keyword rejection per FR-033–FR-035 and US5/AC2 (partial)
+- [X] T176 Extract and wire distinct numbered screen components 06–10 so all 14 specified screens are connected and independently addressable per FR-001 (partial)
+- [X] T177 Persist account-scoped persona, settings, transactions, merchant memory, round-up ledger, and social splits per FR-037 (partial)
+- [X] T178 Add deep SIP/wealth-plan routing to the Sarvam `sarvam-105b` model when a deep-plan request is selected per Constitution IV (partial)

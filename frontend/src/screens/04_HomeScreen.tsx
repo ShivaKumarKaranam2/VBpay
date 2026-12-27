@@ -1,22 +1,37 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { RupeeText } from '../components/RupeeText';
+import { DemoDataBadge } from '../components/DemoDataBadge';
 
 export function HomeScreen({
   remainingBudget,
+  dailyBudget = 100,
   savedByPausing,
   onScan,
 }: {
   remainingBudget: number;
+  dailyBudget?: number;
   savedByPausing: number;
   onScan: () => void;
 }) {
+  const ratio = dailyBudget > 0 ? remainingBudget / dailyBudget : 0;
+  const state =
+    ratio > 0.5
+      ? { color: '#16A34A', icon: '✓', label: 'On track' }
+      : ratio > 0.2
+        ? { color: '#D97706', icon: '!', label: 'Caution' }
+        : { color: '#DC2626', icon: '×', label: 'Alert' };
   return (
     <View style={styles.container}>
       <View style={styles.hero}>
+        <DemoDataBadge />
         <Text style={styles.label}>Remaining daily budget</Text>
         <RupeeText style={styles.amount}>₹{remainingBudget}</RupeeText>
-        <Text style={styles.state}>Green • On track</Text>
+        <View style={[styles.ring, { borderColor: state.color }]}>
+          <Text style={[styles.ringText, { color: state.color }]}>
+            {state.icon} {state.label}
+          </Text>
+        </View>
       </View>
       <RupeeText style={styles.saved}>Saved by Pausing ₹{savedByPausing}</RupeeText>
       <Pressable style={styles.scan} onPress={onScan}>
@@ -50,6 +65,17 @@ const styles = StyleSheet.create({
     marginTop: 8,
     color: '#166534',
     fontWeight: '700',
+  },
+  ring: {
+    alignSelf: 'flex-start',
+    marginTop: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderWidth: 2,
+    borderRadius: 999,
+  },
+  ringText: {
+    fontWeight: '800',
   },
   saved: {
     marginTop: 24,

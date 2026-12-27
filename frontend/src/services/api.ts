@@ -51,3 +51,77 @@ export async function createTransaction(input: {
   }
   return response.json();
 }
+
+export async function fetchStatement(period: string) {
+  const response = await fetch(`${API_URL}/api/statements/${period}`);
+  if (!response.ok) {
+    throw new Error(`Statement request failed (${response.status})`);
+  }
+  return response.json();
+}
+
+export async function parseVoice(text: string) {
+  const response = await fetch(`${API_URL}/api/voice-parse`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text, language: 'en-IN' }),
+  });
+  if (!response.ok) {
+    throw new Error(`Voice parsing failed (${response.status})`);
+  }
+  return response.json();
+}
+
+export async function parseVoiceAudio(
+  audioBase64: string,
+  language: string,
+) {
+  const response = await fetch(`${API_URL}/api/voice-parse`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      audio_base64: audioBase64,
+      language,
+    }),
+  });
+  if (!response.ok) {
+    throw new Error(`Voice STT failed (${response.status})`);
+  }
+  return response.json();
+}
+
+export async function chatWithCoach(
+  message: string,
+  persona: string,
+  options?: {
+    deepPlan?: boolean;
+    walletContext?: Record<string, unknown>;
+  },
+) {
+  const response = await fetch(`${API_URL}/api/coach/chat`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      message,
+      persona,
+      deep_plan: options?.deepPlan ?? false,
+      wallet_context: options?.walletContext ?? {},
+    }),
+  });
+  if (!response.ok) {
+    throw new Error(`Coach request failed (${response.status})`);
+  }
+  return response.json();
+}
+
+export async function submitPersona(answers: string[]) {
+  const response = await fetch(`${API_URL}/api/persona/submit`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ answers }),
+  });
+  if (!response.ok) {
+    throw new Error(`Persona request failed (${response.status})`);
+  }
+  return response.json();
+}

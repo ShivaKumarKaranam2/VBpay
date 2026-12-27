@@ -85,3 +85,17 @@ npx expo run:android
 2. Verify a parse failure produces a clear corrective message.
 3. Ask the coach a wallet question and verify it uses only available wallet data.
 4. Complete the persona quiz and verify persona-adaptive response changes.
+
+## 9. Full Validation Script
+
+```bash
+cd backend
+.venv/bin/pytest tests -q
+.venv/bin/ruff check app tests scripts
+
+cd ../frontend
+npm test
+npm run typecheck
+npm run lint
+npx expo export --platform android --output-dir /tmp/vbpay-final-export
+```

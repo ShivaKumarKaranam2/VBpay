@@ -1,25 +1,33 @@
 import { useEffect, useState } from 'react';
 import { useCameraPermissions } from 'expo-camera';
-import { StatusBar } from 'expo-status-bar';
 import {
   Alert,
   Pressable,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from 'react-native';
 
-import { BottomSheet } from './src/components/BottomSheet';
-import { RedAlert } from './src/components/RedAlert';
-import { RupeeNotePurse } from './src/components/RupeeNotePurse';
-import { RupeeText } from './src/components/RupeeText';
-import { MoodSelector } from './src/components/MoodSelector';
-import { RegretCheckPin } from './src/components/RegretCheckPin';
-import { TimeCostMirror } from './src/components/TimeCostMirror';
 import { HomeScreen } from './src/screens/04_HomeScreen';
 import { QRScannerScreen } from './src/screens/05_QRScannerScreen';
-import { createTransaction, evaluateSpend } from './src/services/api';
+import { SplashScreen } from './src/screens/01_SplashScreen';
+import { IntroCarouselScreen } from './src/screens/02_IntroCarouselScreen';
+import { PrivacyPersonaScreen } from './src/screens/03_PrivacyPersonaScreen';
+import { StatementsSpendMapScreen } from './src/screens/11_StatementsSpendMapScreen';
+import { IntelligenceSavingsScreen } from './src/screens/12_IntelligenceSavingsScreen';
+import { AICoachScreen } from './src/screens/13_AICoachScreen';
+import { ProfileSettingsScreen } from './src/screens/14_ProfileSettingsScreen';
+import { AmountPurseScreen } from './src/screens/06_AmountPurseScreen';
+import { InstantRiskScreen } from './src/screens/07_InstantRiskScreen';
+import { RedAlertScreen } from './src/screens/08_RedAlertScreen';
+import { UPIHandoffScreen } from './src/screens/09_UPIHandoffScreen';
+import { PendingConfirmationScreen } from './src/screens/10_PendingConfirmationScreen';
+import {
+  createTransaction,
+  evaluateSpend,
+  parseVoice,
+  parseVoiceAudio,
+} from './src/services/api';
 import {
   loadPendingConfirmation,
   savePendingConfirmation,
@@ -32,13 +40,36 @@ import {
   type UpiApp,
 } from './src/services/upiHandoff';
 import { buildUpiUri, parseUpiUri } from './src/services/upiUri';
-import { recordMerchantVisit } from './src/services/merchantMemory';
+import {
+  inferMerchantCategory,
+  recordMerchantVisit,
+  saveMerchantCategory,
+} from './src/services/merchantMemory';
+import { loadAppState, saveAppState } from './src/state/store';
+import {
+  appendAccountTransaction,
+  loadAccountData,
+  saveAccountData,
+} from './src/state/accountStore';
+import { clearPrivateData } from './src/state/clearPrivateData';
 
-type Step = 'home' | 'scan' | 'amount' | 'alert' | 'handoff' | 'confirm';
+type Step =
+  | 'home'
+  | 'scan'
+  | 'amount'
+  | 'risk'
+  | 'alert'
+  | 'handoff'
+  | 'confirm';
+type Mode = 'splash' | 'intro' | 'privacy' | 'demo';
+type Tab = 'home' | 'statements' | 'savings' | 'coach';
 
 export default function App() {
   const [permission, requestPermission] = useCameraPermissions();
+  const [mode, setMode] = useState<Mode>('splash');
   const [step, setStep] = useState<Step>('home');
+  const [activeTab, setActiveTab] = useState<Tab>('home');
+  const [profileOpen, setProfileOpen] = useState(false);
   const [manualUri, setManualUri] = useState('');
   const [merchant, setMerchant] = useState('Merchant');
   const [payeeAddress, setPayeeAddress] = useState('merchant@upi');
@@ -49,9 +80,22 @@ export default function App() {
   const [logStatus, setLogStatus] = useState('');
   const [mood, setMood] = useState('Bored');
   const [repeatVisitCount, setRepeatVisitCount] = useState(0);
+  const [category, setCategory] = useState('Other');
   const [strictMode, setStrictMode] = useState(true);
+  const [dailyBudget, setDailyBudget] = useState(100);
+  const [hourlyIncome, setHourlyIncome] = useState(100);
 
   useEffect(() => {
+    void loadAppState().then((state) => {
+      if (state.onboardingComplete) {
+        setMode('demo');
+      }
+    });
+    void loadAccountData().then((account) => {
+      setStrictMode(account.settings.strictMode);
+      setDailyBudget(account.settings.dailyBudget);
+      setHourlyIncome(account.settings.hourlyIncome);
+    });
     void loadPendingConfirmation().then((value) => {
       if (value) {
         setPending(value);
@@ -59,6 +103,20 @@ export default function App() {
       }
     });
   }, []);
+
+  const completeOnboarding = async (persona: string) => {
+    await saveAppState({ onboardingComplete: true, persona });
+    const account = await loadAccountData();
+    await saveAccountData({ ...account, persona });
+    setMode('demo');
+  };
+
+  const logout = async () => {
+    await clearPrivateData();
+    await saveAppState({ onboardingComplete: false, persona: 'neutral' });
+    setProfileOpen(false);
+    setMode('splash');
+  };
 
   useEffect(() => {
     if (step === 'handoff') {
@@ -74,9 +132,40 @@ export default function App() {
     }
     setPayeeAddress(parsed.payeeAddress);
     setMerchant(parsed.payeeName);
+    setCategory(inferMerchantCategory(parsed.payeeAddress));
     setAmount(parsed.amount ? String(parsed.amount) : '120');
     void recordMerchantVisit(parsed.payeeAddress).then(setRepeatVisitCount);
     setStep('amount');
+  };
+
+  const handleVoiceTranscript = async (text: string) => {
+    try {
+      const parsed = await parseVoice(text);
+      if (parsed.amount) {
+        setAmount(String(parsed.amount));
+      }
+      if (parsed.merchant) {
+        setMerchant(parsed.merchant);
+      }
+      setStep('amount');
+    } catch {
+      Alert.alert('Voice not parsed', 'Please enter the amount manually.');
+    }
+  };
+
+  const handleVoiceAudio = async (audioBase64: string, language: string) => {
+    try {
+      const parsed = await parseVoiceAudio(audioBase64, language);
+      if (parsed.amount) {
+        setAmount(String(parsed.amount));
+      }
+      if (parsed.merchant) {
+        setMerchant(parsed.merchant);
+      }
+      setStep('amount');
+    } catch {
+      Alert.alert('Voice not parsed', 'Please enter the amount manually.');
+    }
   };
 
   const evaluate = async () => {
@@ -101,6 +190,7 @@ export default function App() {
 
   const savePending = async (
     confirmationState: 'pending' | 'confirmed' | 'cancelled',
+    justification?: string,
   ) => {
     const numericAmount = Number(amount);
     const upiUri = buildUpiUri({
@@ -114,6 +204,8 @@ export default function App() {
       amount: numericAmount,
       upiUri,
       confirmationState,
+      regretCheckAt: Date.now() + 24 * 60 * 60 * 1000,
+      justification,
     };
     setPending(value);
     await savePendingConfirmation(value);
@@ -124,8 +216,8 @@ export default function App() {
     setStep('confirm');
   };
 
-  const proceed = async () => {
-    await savePending('pending');
+  const proceed = async (justification?: string) => {
+    await savePending('pending', justification);
     setStep('handoff');
   };
 
@@ -156,6 +248,13 @@ export default function App() {
         merchant: pending.merchant,
         confirmationState,
       });
+      await appendAccountTransaction({
+        idempotencyKey: pending.idempotencyKey,
+        amount: pending.amount,
+        merchant: pending.merchant,
+        confirmationState,
+        timestamp: Date.now(),
+      });
       setLogStatus(
         confirmationState === 'confirmed'
           ? 'Payment logged'
@@ -170,94 +269,120 @@ export default function App() {
 
   if (step === 'alert') {
     return (
-      <RedAlert
+      <RedAlertScreen
         savedAmount={Number(amount)}
         onCancel={() => void cancelAndSave()}
-        onProceed={() => void proceed()}
+        onProceed={(justification) => void proceed(justification)}
         strictMode={strictMode}
+      />
+    );
+  }
+
+  if (mode === 'splash') {
+    return <SplashScreen onContinue={() => setMode('intro')} />;
+  }
+
+  if (mode === 'intro') {
+    return <IntroCarouselScreen onContinue={() => setMode('privacy')} />;
+  }
+
+  if (mode === 'privacy') {
+    return (
+      <PrivacyPersonaScreen
+        onComplete={(persona) => void completeOnboarding(persona)}
       />
     );
   }
 
   if (step === 'confirm') {
     return (
-      <View style={styles.container}>
-        <Text style={styles.title}>Paid ₹{pending?.amount ?? amount} to {pending?.merchant ?? merchant}?</Text>
-        <Pressable
-          style={styles.primary}
-          onPress={() => void logConfirmation('confirmed')}
-        >
-          <Text style={styles.primaryText}>Yes, Log It</Text>
-        </Pressable>
-        <Pressable
-          style={styles.secondary}
-          onPress={() => void logConfirmation('cancelled')}
-        >
-          <Text style={styles.secondaryText}>No, Cancelled</Text>
-        </Pressable>
-        {logStatus ? <Text style={styles.status}>{logStatus}</Text> : null}
-      </View>
+      <PendingConfirmationScreen
+        amount={pending?.amount ?? Number(amount)}
+        merchant={pending?.merchant ?? merchant}
+        status={logStatus}
+        onConfirmed={() => void logConfirmation('confirmed')}
+        onCancelled={() => void logConfirmation('cancelled')}
+      />
     );
   }
 
   if (step === 'handoff') {
     return (
-      <View style={styles.container}>
-        <Text style={styles.title}>Choose a UPI app</Text>
-        <Pressable style={styles.primary} onPress={() => setHandoffOpen(true)}>
-          <Text style={styles.primaryText}>Open UPI Handoff</Text>
-        </Pressable>
-        <BottomSheet visible={handoffOpen} onClose={() => setHandoffOpen(false)}>
-          {(apps.length ? apps : [
-            { packageName: 'com.phonepe.app', appName: 'PhonePe' },
-            { packageName: 'com.google.android.apps.nbu.paisa.user', appName: 'GPay' },
-            { packageName: 'net.one97.paytm', appName: 'Paytm' },
-            { packageName: 'in.org.npci.upiapp', appName: 'BHIM' },
-          ]).map((app) => (
-            <Pressable
-              key={app.packageName}
-              style={styles.appRow}
-              onPress={() => void handoff(app.packageName)}
-            >
-              <Text style={styles.appText}>{app.appName}</Text>
-            </Pressable>
-          ))}
-        </BottomSheet>
-      </View>
+      <UPIHandoffScreen
+        apps={apps}
+        visible={handoffOpen}
+        onOpen={() => setHandoffOpen(true)}
+        onClose={() => setHandoffOpen(false)}
+        onSelect={(packageName) => void handoff(packageName)}
+      />
     );
   }
 
   if (step === 'amount') {
     return (
-      <View style={styles.container}>
-        <Text style={styles.title}>Enter amount</Text>
-        <TextInput
-          accessibilityLabel="Payment amount"
-          keyboardType="decimal-pad"
-          value={amount}
-          onChangeText={setAmount}
-          style={styles.input}
-        />
-        <RupeeText style={styles.amount}>₹{amount}</RupeeText>
-        <RupeeNotePurse amount={Number(amount) || 0} />
-        <MoodSelector value={mood} onChange={setMood} />
-        <TimeCostMirror amount={Number(amount) || 0} hourlyIncome={100} />
-        <RegretCheckPin />
-        <Text style={styles.repeat}>Repeat visit: {repeatVisitCount}</Text>
-        <Pressable style={styles.primary} onPress={() => void evaluate()}>
-          <Text style={styles.primaryText}>Check Spend Risk</Text>
-        </Pressable>
-      </View>
+      <AmountPurseScreen
+        amount={Number(amount) || 0}
+        mood={mood}
+        category={category}
+        repeatVisitCount={repeatVisitCount}
+        hourlyIncome={hourlyIncome}
+        onAmountChange={setAmount}
+        onMoodChange={setMood}
+        onCategoryChange={(value) => {
+          setCategory(value);
+          void saveMerchantCategory(payeeAddress, value);
+        }}
+        onEvaluate={() => setStep('risk')}
+      />
     );
   }
 
+  if (step === 'risk') {
+    return <InstantRiskScreen onEvaluate={() => void evaluate()} />;
+  }
+
   if (step === 'home') {
+    if (profileOpen) {
+      return <ProfileSettingsScreen onLogout={() => void logout()} />;
+    }
+
+    if (activeTab === 'statements') {
+      return (
+        <View style={styles.tabPage}>
+          <StatementsSpendMapScreen />
+          <TabBar active={activeTab} onChange={setActiveTab} onProfile={() => setProfileOpen(true)} />
+        </View>
+      );
+    }
+
+    if (activeTab === 'savings') {
+      return (
+        <View style={styles.tabPage}>
+          <IntelligenceSavingsScreen />
+          <TabBar active={activeTab} onChange={setActiveTab} onProfile={() => setProfileOpen(true)} />
+        </View>
+      );
+    }
+
+    if (activeTab === 'coach') {
+      return (
+        <View style={styles.tabPage}>
+          <AICoachScreen />
+          <TabBar active={activeTab} onChange={setActiveTab} onProfile={() => setProfileOpen(true)} />
+        </View>
+      );
+    }
+
     return (
-      <HomeScreen
-        remainingBudget={100}
-        savedByPausing={240}
-        onScan={() => setStep('scan')}
-      />
+      <View style={styles.tabPage}>
+        <HomeScreen
+          remainingBudget={dailyBudget}
+          dailyBudget={dailyBudget}
+          savedByPausing={240}
+          onScan={() => setStep('scan')}
+        />
+        <TabBar active={activeTab} onChange={setActiveTab} onProfile={() => setProfileOpen(true)} />
+      </View>
     );
   }
 
@@ -269,6 +394,10 @@ export default function App() {
       onManualUriChange={setManualUri}
       onUseUri={() => acceptUri(manualUri)}
       onBarcodeScanned={acceptUri}
+      onVoiceTranscript={(text) => void handleVoiceTranscript(text)}
+      onVoiceAudio={(base64, language) =>
+        void handleVoiceAudio(base64, language)
+      }
     />
   );
 }
@@ -279,6 +408,11 @@ const styles = StyleSheet.create({
     padding: 24,
     justifyContent: 'center',
     backgroundColor: '#FFFFFF',
+  },
+  emptyState: {
+    padding: 16,
+    color: '#64748B',
+    textAlign: 'center',
   },
   cameraContainer: {
     flex: 1,
@@ -319,7 +453,10 @@ const styles = StyleSheet.create({
     color: '#0F172A',
   },
   primary: {
-    marginTop: 16,
+    position: 'absolute',
+    left: 24,
+    right: 24,
+    bottom: 36,
     padding: 18,
     borderRadius: 16,
     backgroundColor: '#16A34A',
@@ -330,7 +467,10 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   secondary: {
-    marginTop: 12,
+    position: 'absolute',
+    left: 24,
+    right: 24,
+    bottom: 108,
     padding: 18,
     borderRadius: 16,
     borderWidth: 1,
@@ -359,4 +499,54 @@ const styles = StyleSheet.create({
     marginTop: 12,
     color: '#475569',
   },
+  tabPage: {
+    flex: 1,
+  },
+  tabBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    paddingHorizontal: 12,
+    paddingVertical: 14,
+    backgroundColor: '#FFFFFF',
+  },
+  tabText: {
+    color: '#64748B',
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  tabActive: {
+    color: '#16A34A',
+  },
 });
+
+function TabBar({
+  active,
+  onChange,
+  onProfile,
+}: {
+  active: Tab;
+  onChange: (tab: Tab) => void;
+  onProfile: () => void;
+}) {
+  const tabs: Array<{ key: Tab; label: string }> = [
+    { key: 'home', label: 'Home' },
+    { key: 'statements', label: 'Statements' },
+    { key: 'savings', label: 'Savings' },
+    { key: 'coach', label: 'Coach' },
+  ];
+  return (
+    <View style={styles.tabBar}>
+      {tabs.map((tab) => (
+        <Pressable key={tab.key} onPress={() => onChange(tab.key)}>
+          <Text style={[styles.tabText, active === tab.key && styles.tabActive]}>
+            {tab.label}
+          </Text>
+        </Pressable>
+      ))}
+      <Pressable onPress={onProfile}>
+        <Text style={styles.tabText}>Profile</Text>
+      </Pressable>
+    </View>
+  );
+}

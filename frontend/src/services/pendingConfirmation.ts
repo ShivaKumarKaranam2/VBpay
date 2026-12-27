@@ -6,6 +6,8 @@ export type PendingConfirmation = {
   amount: number;
   upiUri: string;
   confirmationState: 'pending' | 'confirmed' | 'cancelled';
+  regretCheckAt?: number;
+  justification?: string;
 };
 
 const KEY = 'vbpay.pending-confirmation';

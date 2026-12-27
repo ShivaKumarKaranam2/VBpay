@@ -1,12 +1,13 @@
 <!--
 Sync Impact Report:
-- Version change: unversioned template → 1.0.0
+- Version change: 1.0.0 → 1.1.0
 - Modified principles:
   - Principle 1 → I. Non-Blocking Emergency-First UX
   - Principle 2 → II. Zero-API-Dependency UPI Interception
   - Principle 3 → III. Strict On-Device Privacy (Passive Fallback)
   - Principle 4 → IV. Low-Latency & Low-Token AI Routing (Sarvam AI)
   - Principle 5 → V. Fintech UI Craft
+  - Principle 4 expanded: Sarvam-only model routing replaces the prior non-Sarvam route
 - Added principles:
   - VI. Simplicity & Hackathon Reliability
 - Removed sections: None
@@ -63,8 +64,9 @@ The application MUST route pre-payment impulse-risk scoring to `sarvam-prism`, w
 return a probability output with ₹0 output tokens.
 
 Conversational coaching and database tool-calling MUST route to `sarvam-105b`. Deep SIP and
-wealth plans MUST route to `deepseekv4.1-flash-1017`. Voice quick-logging in English,
-Hinglish, and Telugu MUST route to Sarvam STT.
+wealth plans MUST route to a Sarvam deep-plan model, currently `sarvam-105b`. Voice
+quick-logging in English, Hinglish, and Telugu MUST route to Sarvam STT. Only Sarvam
+models MUST be used for AI routing.
 
 Each routing decision MUST be made by task type so that low-latency risk checks remain
 separate from conversational, planning, and voice workloads.
@@ -125,4 +127,4 @@ review. A violation MUST be resolved or explicitly waived by the project approve
 merge. Complexity MUST be justified against the principles; simpler solutions MUST be
 preferred when they satisfy the same requirements.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-26 | **Last Amended**: 2026-12-26
+**Version**: 1.1.0 | **Ratified**: 2026-12-26 | **Last Amended**: 2026-12-27

@@ -1,5 +1,13 @@
+import { useRef, useState } from 'react';
 import { CameraView } from 'expo-camera';
+import { EncodingType, readAsStringAsync } from 'expo-file-system/legacy';
+import {
+  ExpoSpeechRecognitionModule,
+  useSpeechRecognitionEvent,
+} from 'expo-speech-recognition';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+
+import { RupeeText } from '../components/RupeeText';
 
 export function QRScannerScreen({
   permissionGranted,
@@ -8,6 +16,8 @@ export function QRScannerScreen({
   onManualUriChange,
   onUseUri,
   onBarcodeScanned,
+  onVoiceTranscript,
+  onVoiceAudio,
 }: {
   permissionGranted: boolean;
   requestPermission: () => void;
@@ -15,7 +25,39 @@ export function QRScannerScreen({
   onManualUriChange: (value: string) => void;
   onUseUri: () => void;
   onBarcodeScanned: (value: string) => void;
+  onVoiceTranscript: (value: string) => void;
+  onVoiceAudio: (base64: string, language: string) => void;
 }) {
+  const lastScannedRef = useRef('');
+  const [language, setLanguage] = useState('en-IN');
+  useSpeechRecognitionEvent('result', (event) => {
+    const transcript = event.results[0]?.transcript;
+    if (transcript) {
+      onVoiceTranscript(transcript);
+    }
+  });
+  useSpeechRecognitionEvent('audioend', (event) => {
+    if (event.uri) {
+      void readAsStringAsync(event.uri, {
+        encoding: EncodingType.Base64,
+      }).then((base64) => onVoiceAudio(base64, language));
+    }
+  });
+
+  const startVoice = async () => {
+    const permission = await ExpoSpeechRecognitionModule.requestPermissionsAsync();
+    if (!permission.granted) {
+      return;
+    }
+    ExpoSpeechRecognitionModule.start({
+      lang: language,
+      interimResults: false,
+      continuous: false,
+      recordingOptions: {
+        persist: true,
+      },
+    });
+  };
   if (!permissionGranted) {
     return (
       <View style={styles.container}>
@@ -42,12 +84,29 @@ export function QRScannerScreen({
       <CameraView
         style={StyleSheet.absoluteFill}
         barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
-        onBarcodeScanned={({ data }) => onBarcodeScanned(data)}
+        onBarcodeScanned={({ data }) => {
+          if (data === lastScannedRef.current) {
+            return;
+          }
+          lastScannedRef.current = data;
+          onBarcodeScanned(data);
+        }}
       />
       <View style={styles.pill}>
-        <Text style={styles.pillText}>Remaining budget ₹100</Text>
+        <RupeeText style={styles.pillText}>Remaining budget ₹100</RupeeText>
       </View>
-      <Pressable style={styles.mic}>
+      <View style={styles.languageRow}>
+        {['en-IN', 'hi-IN', 'te-IN'].map((locale) => (
+          <Pressable
+            key={locale}
+            style={[styles.language, language === locale && styles.languageActive]}
+            onPress={() => setLanguage(locale)}
+          >
+            <Text style={styles.languageText}>{locale}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <Pressable style={styles.mic} onPress={() => void startVoice()}>
         <Text style={styles.micText}>Voice Mic</Text>
       </Pressable>
     </View>
@@ -110,6 +169,28 @@ const styles = StyleSheet.create({
   },
   micText: {
     color: '#FFFFFF',
+    fontWeight: '700',
+  },
+  languageRow: {
+    position: 'absolute',
+    left: 24,
+    right: 112,
+    bottom: 36,
+    flexDirection: 'row',
+    gap: 6,
+  },
+  language: {
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    borderRadius: 999,
+    backgroundColor: 'rgba(255,255,255,0.9)',
+  },
+  languageActive: {
+    backgroundColor: '#BBF7D0',
+  },
+  languageText: {
+    color: '#0F172A',
+    fontSize: 12,
     fontWeight: '700',
   },
 });
