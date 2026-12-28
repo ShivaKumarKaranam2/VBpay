@@ -6,6 +6,7 @@ import { QRScannerScreen } from '../../src/screens/05_QRScannerScreen';
 
 jest.mock('expo-camera', () => ({
   CameraView: () => null,
+  useCameraPermissions: () => [{ granted: false }, jest.fn()],
 }));
 
 jest.mock('expo-speech-recognition', () => ({
@@ -28,8 +29,6 @@ describe('screen accessibility', () => {
 
     const scanner = await render(
       <QRScannerScreen
-        permissionGranted={false}
-        requestPermission={() => undefined}
         manualUri=""
         onManualUriChange={() => undefined}
         onUseUri={() => undefined}

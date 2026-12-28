@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { CameraView } from 'expo-camera';
+import { CameraView, useCameraPermissions } from 'expo-camera';
 import { EncodingType, readAsStringAsync } from 'expo-file-system/legacy';
 import {
   ExpoSpeechRecognitionModule,
@@ -9,25 +9,24 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { RupeeText } from '../components/RupeeText';
 
-export function QRScannerScreen({
-  permissionGranted,
-  requestPermission,
-  manualUri,
-  onManualUriChange,
-  onUseUri,
-  onBarcodeScanned,
-  onVoiceTranscript,
-  onVoiceAudio,
-}: {
-  permissionGranted: boolean;
-  requestPermission: () => void;
+export type QRScannerScreenProps = {
   manualUri: string;
   onManualUriChange: (value: string) => void;
   onUseUri: () => void;
   onBarcodeScanned: (value: string) => void;
   onVoiceTranscript: (value: string) => void;
   onVoiceAudio: (base64: string, language: string) => void;
-}) {
+};
+
+export function QRScannerScreen({
+  manualUri,
+  onManualUriChange,
+  onUseUri,
+  onBarcodeScanned,
+  onVoiceTranscript,
+  onVoiceAudio,
+}: QRScannerScreenProps) {
+  const [permission, requestPermission] = useCameraPermissions();
   const lastScannedRef = useRef('');
   const [language, setLanguage] = useState('en-IN');
   useSpeechRecognitionEvent('result', (event) => {
@@ -58,11 +57,14 @@ export function QRScannerScreen({
       },
     });
   };
-  if (!permissionGranted) {
+  if (!permission?.granted) {
     return (
       <View style={styles.container}>
         <Text style={styles.title}>Scan a UPI QR</Text>
-        <Pressable style={styles.primary} onPress={requestPermission}>
+        <Pressable
+          style={styles.primary}
+          onPress={() => void requestPermission()}
+        >
           <Text style={styles.primaryText}>Allow Camera</Text>
         </Pressable>
         <TextInput

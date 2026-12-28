@@ -49,12 +49,18 @@
       ],
       "react-native-maps",
       [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Allow VBpay to record quick-log voice notes.",
+          "speechRecognitionPermission": "Allow VBpay to recognize English, Hinglish, and Telugu."
+        }
+      ],
+      [
         "./plugins/vbpayAndroidPlugin",
         {
           "enableNotificationListener": false
         }
-      ],
-      "expo-speech-recognition"
+      ]
     ],
     "extra": {
       "eas": {

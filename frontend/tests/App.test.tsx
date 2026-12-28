@@ -7,6 +7,35 @@ jest.mock('expo-camera', () => ({
   CameraView: () => null,
 }));
 
+jest.mock('../src/screens/05_QRScannerScreen', () => ({
+  QRScannerScreen: (props: {
+    manualUri: string;
+    onManualUriChange: (value: string) => void;
+    onUseUri: () => void;
+  }) => {
+    const React = require('react');
+    const { Pressable, Text, TextInput, View } = require('react-native');
+    return React.createElement(
+      View,
+      null,
+      React.createElement(TextInput, {
+        accessibilityLabel: 'UPI URI',
+        value: props.manualUri,
+        onChangeText: props.onManualUriChange,
+      }),
+      React.createElement(
+        Pressable,
+        { onPress: props.onUseUri },
+        React.createElement(Text, null, 'Use URI'),
+      ),
+    );
+  },
+}));
+
+jest.mock('../src/screens/11_StatementsSpendMapScreen', () => ({
+  StatementsSpendMapScreen: () => null,
+}));
+
 jest.mock('expo-speech-recognition', () => ({
   ExpoSpeechRecognitionModule: {
     requestPermissionsAsync: jest.fn().mockResolvedValue({ granted: true }),

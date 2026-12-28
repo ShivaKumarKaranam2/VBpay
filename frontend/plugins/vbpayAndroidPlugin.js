@@ -2,6 +2,7 @@ const {
   AndroidConfig,
   withAndroidManifest,
   withDangerousMod,
+  withGradleProperties,
   withMainApplication,
 } = require('@expo/config-plugins');
 const fs = require('fs');
@@ -262,6 +263,25 @@ class NotificationParserTest {
 function vbpayAndroidPlugin(config, props = {}) {
   const enableNotificationListener =
     props.enableNotificationListener === true;
+
+  config = withGradleProperties(config, (mod) => {
+    const props = mod.modResults;
+    const idx = props.findIndex(
+      (item) =>
+        item.type === 'property' &&
+        item.key === 'android.enableMinifyInReleaseBuilds',
+    );
+    if (idx >= 0) {
+      props[idx].value = 'false';
+    } else {
+      props.push({
+        type: 'property',
+        key: 'android.enableMinifyInReleaseBuilds',
+        value: 'false',
+      });
+    }
+    return mod;
+  });
 
   config = withAndroidManifest(config, (mod) => {
     addQueries(mod.modResults);

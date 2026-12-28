@@ -1,5 +1,10 @@
-import { useEffect, useState } from 'react';
-import { useCameraPermissions } from 'expo-camera';
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useState,
+  type ComponentType,
+} from 'react';
 import {
   Alert,
   Pressable,
@@ -9,14 +14,13 @@ import {
 } from 'react-native';
 
 import { HomeScreen } from './src/screens/04_HomeScreen';
-import { QRScannerScreen } from './src/screens/05_QRScannerScreen';
 import { SplashScreen } from './src/screens/01_SplashScreen';
 import { IntroCarouselScreen } from './src/screens/02_IntroCarouselScreen';
 import { PrivacyPersonaScreen } from './src/screens/03_PrivacyPersonaScreen';
-import { StatementsSpendMapScreen } from './src/screens/11_StatementsSpendMapScreen';
 import { IntelligenceSavingsScreen } from './src/screens/12_IntelligenceSavingsScreen';
 import { AICoachScreen } from './src/screens/13_AICoachScreen';
 import { ProfileSettingsScreen } from './src/screens/14_ProfileSettingsScreen';
+import type { QRScannerScreenProps } from './src/screens/05_QRScannerScreen';
 import { AmountPurseScreen } from './src/screens/06_AmountPurseScreen';
 import { InstantRiskScreen } from './src/screens/07_InstantRiskScreen';
 import { RedAlertScreen } from './src/screens/08_RedAlertScreen';
@@ -64,8 +68,20 @@ type Step =
 type Mode = 'splash' | 'intro' | 'privacy' | 'demo';
 type Tab = 'home' | 'statements' | 'savings' | 'coach';
 
+const QRScannerScreen = lazy(() =>
+  Promise.resolve({
+    default: require('./src/screens/05_QRScannerScreen').QRScannerScreen,
+  }),
+) as ComponentType<QRScannerScreenProps>;
+
+const StatementsSpendMapScreen = lazy(() =>
+  Promise.resolve({
+    default: require('./src/screens/11_StatementsSpendMapScreen')
+      .StatementsSpendMapScreen,
+  }),
+);
+
 export default function App() {
-  const [permission, requestPermission] = useCameraPermissions();
   const [mode, setMode] = useState<Mode>('splash');
   const [step, setStep] = useState<Step>('home');
   const [activeTab, setActiveTab] = useState<Tab>('home');
@@ -86,22 +102,28 @@ export default function App() {
   const [hourlyIncome, setHourlyIncome] = useState(100);
 
   useEffect(() => {
-    void loadAppState().then((state) => {
-      if (state.onboardingComplete) {
-        setMode('demo');
-      }
-    });
-    void loadAccountData().then((account) => {
-      setStrictMode(account.settings.strictMode);
-      setDailyBudget(account.settings.dailyBudget);
-      setHourlyIncome(account.settings.hourlyIncome);
-    });
-    void loadPendingConfirmation().then((value) => {
-      if (value) {
-        setPending(value);
-        setStep('confirm');
-      }
-    });
+    void loadAppState()
+      .then((state) => {
+        if (state.onboardingComplete) {
+          setMode('demo');
+        }
+      })
+      .catch(() => undefined);
+    void loadAccountData()
+      .then((account) => {
+        setStrictMode(account.settings.strictMode);
+        setDailyBudget(account.settings.dailyBudget);
+        setHourlyIncome(account.settings.hourlyIncome);
+      })
+      .catch(() => undefined);
+    void loadPendingConfirmation()
+      .then((value) => {
+        if (value) {
+          setPending(value);
+          setStep('confirm');
+        }
+      })
+      .catch(() => undefined);
   }, []);
 
   const completeOnboarding = async (persona: string) => {
@@ -349,7 +371,9 @@ export default function App() {
     if (activeTab === 'statements') {
       return (
         <View style={styles.tabPage}>
-          <StatementsSpendMapScreen />
+          <Suspense fallback={<View style={styles.loading} />}>
+            <StatementsSpendMapScreen />
+          </Suspense>
           <TabBar active={activeTab} onChange={setActiveTab} onProfile={() => setProfileOpen(true)} />
         </View>
       );
@@ -387,18 +411,18 @@ export default function App() {
   }
 
   return (
-    <QRScannerScreen
-      permissionGranted={Boolean(permission?.granted)}
-      requestPermission={() => void requestPermission()}
-      manualUri={manualUri}
-      onManualUriChange={setManualUri}
-      onUseUri={() => acceptUri(manualUri)}
-      onBarcodeScanned={acceptUri}
-      onVoiceTranscript={(text) => void handleVoiceTranscript(text)}
-      onVoiceAudio={(base64, language) =>
-        void handleVoiceAudio(base64, language)
-      }
-    />
+    <Suspense fallback={<View style={styles.loading} />}>
+      <QRScannerScreen
+        manualUri={manualUri}
+        onManualUriChange={setManualUri}
+        onUseUri={() => acceptUri(manualUri)}
+        onBarcodeScanned={acceptUri}
+        onVoiceTranscript={(text) => void handleVoiceTranscript(text)}
+        onVoiceAudio={(base64, language) =>
+          void handleVoiceAudio(base64, language)
+        }
+      />
+    </Suspense>
   );
 }
 
@@ -498,6 +522,10 @@ const styles = StyleSheet.create({
   repeat: {
     marginTop: 12,
     color: '#475569',
+  },
+  loading: {
+    flex: 1,
+    backgroundColor: '#FFFFFF',
   },
   tabPage: {
     flex: 1,

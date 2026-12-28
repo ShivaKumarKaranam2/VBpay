@@ -92,54 +92,62 @@ export function StatementsSpendMapScreen() {
         ))}
       </View>
       <View style={styles.map}>
-        <MapView
-          style={styles.mapView}
-          initialRegion={{
-            latitude: location?.latitude ?? 17.385,
-            longitude: location?.longitude ?? 78.4867,
-            latitudeDelta: 0.05,
-            longitudeDelta: 0.05,
-          }}
-        >
-          {location ? (
-            <>
-              <Marker
-                coordinate={{
-                  latitude: location.latitude,
-                  longitude: location.longitude,
-                }}
-                title="Current spend zone"
-              />
-              <Circle
-                center={{
-                  latitude: location.latitude,
-                  longitude: location.longitude,
-                }}
-                radius={180}
-                fillColor="rgba(220,38,38,0.18)"
-                strokeColor="#DC2626"
-              />
-              <Polyline
-                coordinates={[
-                  {
-                    latitude: location.latitude - 0.003,
-                    longitude: location.longitude - 0.003,
-                  },
-                  {
+        {process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY ? (
+          <MapView
+            style={styles.mapView}
+            initialRegion={{
+              latitude: location?.latitude ?? 17.385,
+              longitude: location?.longitude ?? 78.4867,
+              latitudeDelta: 0.05,
+              longitudeDelta: 0.05,
+            }}
+          >
+            {location ? (
+              <>
+                <Marker
+                  coordinate={{
                     latitude: location.latitude,
                     longitude: location.longitude,
-                  },
-                  {
-                    latitude: location.latitude + 0.004,
-                    longitude: location.longitude + 0.004,
-                  },
-                ]}
-                strokeColor={tokens.categoryDots.travel}
-                strokeWidth={4}
-              />
-            </>
-          ) : null}
-        </MapView>
+                  }}
+                  title="Current spend zone"
+                />
+                <Circle
+                  center={{
+                    latitude: location.latitude,
+                    longitude: location.longitude,
+                  }}
+                  radius={180}
+                  fillColor="rgba(220,38,38,0.18)"
+                  strokeColor="#DC2626"
+                />
+                <Polyline
+                  coordinates={[
+                    {
+                      latitude: location.latitude - 0.003,
+                      longitude: location.longitude - 0.003,
+                    },
+                    {
+                      latitude: location.latitude,
+                      longitude: location.longitude,
+                    },
+                    {
+                      latitude: location.latitude + 0.004,
+                      longitude: location.longitude + 0.004,
+                    },
+                  ]}
+                  strokeColor={tokens.categoryDots.travel}
+                  strokeWidth={4}
+                />
+              </>
+            ) : null}
+          </MapView>
+        ) : (
+          <Text style={styles.mapText}>
+            {location
+              ? `Spend Zone: ${location.latitude.toFixed(3)}, ${location.longitude.toFixed(3)}`
+              : 'Spend Trail: Kondapur → Madhapur → Secunderabad'}
+          </Text>
+        )}
       </View>
       <BarChart
         height={110}

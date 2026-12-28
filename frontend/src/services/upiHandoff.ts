@@ -1,8 +1,4 @@
 import { Linking } from 'react-native';
-import {
-  fetchUpiApps,
-  openUpiIntent,
-} from 'react-native-upi-launcher';
 
 export type UpiApp = {
   packageName: string;
@@ -11,7 +7,10 @@ export type UpiApp = {
 
 export async function getInstalledUpiApps(): Promise<UpiApp[]> {
   try {
-    return (await fetchUpiApps()) as unknown as UpiApp[];
+    const launcher = require('react-native-upi-launcher') as {
+      fetchUpiApps: () => Promise<UpiApp[]>;
+    };
+    return await launcher.fetchUpiApps();
   } catch {
     return [];
   }
@@ -22,7 +21,10 @@ export async function launchUpi(
   packageName?: string,
 ): Promise<void> {
   try {
-    await openUpiIntent(uri, packageName);
+    const launcher = require('react-native-upi-launcher') as {
+      openUpiIntent: (uri: string, packageName?: string) => Promise<void>;
+    };
+    await launcher.openUpiIntent(uri, packageName);
   } catch {
     await Linking.openURL(uri);
   }
