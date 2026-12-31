@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { openNotificationListenerSettings } from '../native/NotificationListenerBridge';
+import { useSafeInsets } from '../hooks/useSafeInsets';
 import {
   loadAccountData,
   saveAccountData,
@@ -9,11 +10,14 @@ import {
 
 export function ProfileSettingsScreen({
   onLogout,
+  onBack,
   notificationListenerAvailable = false,
 }: {
   onLogout: () => void;
+  onBack?: () => void;
   notificationListenerAvailable?: boolean;
 }) {
+  const insets = useSafeInsets();
   const [budget, setBudget] = useState('100');
   const [income, setIncome] = useState('100');
   const [goal, setGoal] = useState('Coffee to MacBook');
@@ -60,8 +64,24 @@ export function ProfileSettingsScreen({
     });
   };
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Profile & Settings</Text>
+    <View style={[styles.container, { paddingTop: insets.top + 12 }]}>
+      <View style={styles.headerRow}>
+        <Text style={styles.title}>Profile & Settings</Text>
+        {onBack ? (
+          <Pressable style={styles.backBtn} onPress={onBack}>
+            <Text style={styles.backText}>← Back</Text>
+          </Pressable>
+        ) : null}
+      </View>
+      <View style={styles.profileCard}>
+        <View style={styles.avatar}>
+          <Text style={styles.avatarText}>VB</Text>
+        </View>
+        <View>
+          <Text style={styles.profileName}>VBpay Member</Text>
+          <Text style={styles.profileSub}>Goal: {goal}</Text>
+        </View>
+      </View>
       <Text style={styles.label}>Daily budget</Text>
       <TextInput
         accessibilityLabel="Daily budget"
@@ -131,19 +151,78 @@ export function ProfileSettingsScreen({
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 24, backgroundColor: '#F8FAFC' },
-  title: { fontSize: 28, fontWeight: '800', color: '#0F172A' },
-  label: { marginTop: 20, color: '#475569', fontWeight: '700' },
+  container: { flex: 1, padding: 20, backgroundColor: '#0B0D14' },
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  backBtn: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 999,
+    backgroundColor: '#121622',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.14)',
+  },
+  backText: { color: '#C4B5FD', fontWeight: '700', fontSize: 12 },
+  title: { fontSize: 24, fontWeight: '800', color: '#F8FAFC' },
+  profileCard: {
+    marginTop: 12,
+    padding: 14,
+    borderRadius: 18,
+    backgroundColor: '#121622',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.14)',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  avatar: {
+    width: 42,
+    height: 42,
+    borderRadius: 12,
+    backgroundColor: '#7B3FE4',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarText: { color: '#FFFFFF', fontWeight: '800', fontSize: 14 },
+  profileName: { color: '#FFFFFF', fontWeight: '800', fontSize: 15 },
+  profileSub: { color: '#C4B5FD', fontSize: 12, marginTop: 2 },
+  label: { marginTop: 18, color: '#C4B5FD', fontWeight: '700', fontSize: 12 },
   input: {
     marginTop: 8,
     padding: 14,
-    borderRadius: 12,
+    borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
-    backgroundColor: '#FFFFFF',
+    borderColor: 'rgba(255,255,255,0.14)',
+    backgroundColor: '#F1F5FF',
+    color: '#0F172A',
+    fontWeight: '700',
   },
-  row: { marginTop: 12, padding: 16, borderRadius: 12, backgroundColor: '#FFFFFF' },
-  rowText: { color: '#334155', fontWeight: '700' },
-  logout: { marginTop: 24, padding: 16, borderRadius: 12, backgroundColor: '#DC2626' },
-  logoutText: { color: '#FFFFFF', textAlign: 'center', fontWeight: '800' },
+  row: {
+    marginTop: 12,
+    padding: 16,
+    borderRadius: 14,
+    backgroundColor: '#121622',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.14)',
+  },
+  rowText: {
+    color: '#F8FAFC',
+    fontWeight: '700',
+  },
+  logout: {
+    marginTop: 20,
+    padding: 16,
+    borderRadius: 14,
+    backgroundColor: 'rgba(239, 68, 68, 0.18)',
+    borderWidth: 1,
+    borderColor: 'rgba(248, 113, 113, 0.4)',
+  },
+  logoutText: {
+    color: '#FECACA',
+    textAlign: 'center',
+    fontWeight: '800',
+  },
 });

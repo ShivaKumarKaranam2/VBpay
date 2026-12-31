@@ -21,6 +21,19 @@ function addQueries(manifest) {
     return;
   }
   manifestRoot.queries ||= [];
+  const hasUpiIntent = manifestRoot.queries.some((query) =>
+    query.intent?.some((i) => i.data?.some((d) => d.$?.['android:scheme'] === 'upi')),
+  );
+  if (!hasUpiIntent) {
+    manifestRoot.queries.push({
+      intent: [
+        {
+          action: [{ $: { 'android:name': 'android.intent.action.VIEW' } }],
+          data: [{ $: { 'android:scheme': 'upi' } }],
+        },
+      ],
+    });
+  }
   let queryGroup = manifestRoot.queries.find((query) => query.package);
   if (!queryGroup) {
     queryGroup = { package: [] };

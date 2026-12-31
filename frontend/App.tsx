@@ -2,16 +2,21 @@ import {
   lazy,
   Suspense,
   useEffect,
+  useMemo,
   useState,
   type ComponentType,
 } from 'react';
 import {
   Alert,
   Pressable,
+  StatusBar,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
+
+import { tokens } from './src/theme/tokens';
+import { AuthProvider, useAuth } from './src/context/AuthContext';
 
 import { HomeScreen } from './src/screens/04_HomeScreen';
 import { SplashScreen } from './src/screens/01_SplashScreen';
@@ -22,13 +27,11 @@ import { AICoachScreen } from './src/screens/13_AICoachScreen';
 import { ProfileSettingsScreen } from './src/screens/14_ProfileSettingsScreen';
 import type { QRScannerScreenProps } from './src/screens/05_QRScannerScreen';
 import { AmountPurseScreen } from './src/screens/06_AmountPurseScreen';
-import { InstantRiskScreen } from './src/screens/07_InstantRiskScreen';
-import { RedAlertScreen } from './src/screens/08_RedAlertScreen';
 import { UPIHandoffScreen } from './src/screens/09_UPIHandoffScreen';
 import { PendingConfirmationScreen } from './src/screens/10_PendingConfirmationScreen';
 import {
+  chatWithCoach,
   createTransaction,
-  evaluateSpend,
   parseVoice,
   parseVoiceAudio,
 } from './src/services/api';
@@ -54,17 +57,11 @@ import {
   appendAccountTransaction,
   loadAccountData,
   saveAccountData,
+  type LoggedTx,
 } from './src/state/accountStore';
 import { clearPrivateData } from './src/state/clearPrivateData';
 
-type Step =
-  | 'home'
-  | 'scan'
-  | 'amount'
-  | 'risk'
-  | 'alert'
-  | 'handoff'
-  | 'confirm';
+type Step = 'home' | 'scan' | 'amount' | 'handoff' | 'confirm';
 type Mode = 'splash' | 'intro' | 'privacy' | 'demo';
 type Tab = 'home' | 'statements' | 'savings' | 'coach';
 
@@ -79,41 +76,96 @@ const StatementsSpendMapScreen = lazy(() =>
     default: require('./src/screens/11_StatementsSpendMapScreen')
       .StatementsSpendMapScreen,
   }),
-);
+) as ComponentType<{ localTransactions?: LoggedTx[] }>;
+
+function buildLocalAdvisorLine(
+  txs: LoggedTx[],
+  dailyBudget: number,
+  remainingBudget: number,
+) {
+  const spent = Math.max(0, dailyBudget - remainingBudget);
+  if (!txs.length) {
+    return `₹${remainingBudget} budget ready today — scan a UPI QR to track your spending pace.`;
+  }
+  const confirmed = txs.filter((t) => t.confirmationState !== 'cancelled');
+  const top = confirmed[0];
+  if (spent > dailyBudget) {
+    return `Over today's ₹${dailyBudget} plan by ₹${spent - dailyBudget} — pause non-essential scans.`;
+  }
+  if (top) {
+    return `Spent ₹${spent} of ₹${dailyBudget} today (${top.category ?? 'Other'} via ${top.merchant} is latest).`;
+  }
+  return `Nice discipline — ₹${remainingBudget} left in today's ₹${dailyBudget} plan.`;
+}
 
 export default function App() {
-  const [mode, setMode] = useState<Mode>('splash');
+  const { user, loading, loginWithGoogle, authLogout } = useAuth();
+
+  // If still loading initial state, show splash
+  if (loading) {
+    return (
+      <AuthProvider>
+        <SplashScreen onContinue={() => setMode('intro')} />
+      </AuthProvider>
+    );
+  }
+
+  // If user is not logged in, show onboarding/login flow
+  if (!user) {
+    return (
+      <AuthProvider>
+        <Suspense fallback={<View style={styles.loading} />}>
+          <StatusBar barStyle="light-content" />
+          <View style={styles.center}>
+            <Text style={styles.welcomeTitle}>VBpay Wallet</Text>
+            <Text style={styles.welcomeSub}>Smart UPI Guard</Text>
+            <Pressable style={styles.continueBtn} onPress={() => setMode('intro')}>
+              <Text style={styles.continueText}>Continue</Text>
+            </Pressable>
+          </View>
+        </Suspense>
+      </AuthProvider>
+    );
+  }
+
+  // User is logged in - render main app UI
+  // Real app opens directly to Home; auth/onboarding can be added cleanly later
+  const [mode, setMode] = useState<Mode>('demo');
   const [step, setStep] = useState<Step>('home');
   const [activeTab, setActiveTab] = useState<Tab>('home');
   const [profileOpen, setProfileOpen] = useState(false);
   const [manualUri, setManualUri] = useState('');
   const [merchant, setMerchant] = useState('Merchant');
   const [payeeAddress, setPayeeAddress] = useState('merchant@upi');
-  const [amount, setAmount] = useState('120');
+  const [amount, setAmount] = useState('');
   const [pending, setPending] = useState<PendingConfirmation | null>(null);
   const [apps, setApps] = useState<UpiApp[]>([]);
   const [handoffOpen, setHandoffOpen] = useState(false);
   const [logStatus, setLogStatus] = useState('');
-  const [mood, setMood] = useState('Bored');
+  const [mood, setMood] = useState('Needed');
   const [repeatVisitCount, setRepeatVisitCount] = useState(0);
   const [category, setCategory] = useState('Other');
-  const [strictMode, setStrictMode] = useState(true);
-  const [dailyBudget, setDailyBudget] = useState(100);
-  const [hourlyIncome, setHourlyIncome] = useState(100);
+  const [dailyBudget, setDailyBudget] = useState(500);
+  const [hourlyIncome, setHourlyIncome] = useState(300);
+  const [persona, setPersona] = useState('Balanced Saver');
+  const [transactions, setTransactions] = useState<LoggedTx[]>([]);
+  const [advisorLine, setAdvisorLine] = useState('');
 
   useEffect(() => {
     void loadAppState()
       .then((state) => {
-        if (state.onboardingComplete) {
-          setMode('demo');
+        if (state.persona) {
+          setPersona(state.persona);
         }
       })
       .catch(() => undefined);
     void loadAccountData()
       .then((account) => {
-        setStrictMode(account.settings.strictMode);
-        setDailyBudget(account.settings.dailyBudget);
-        setHourlyIncome(account.settings.hourlyIncome);
+        setDailyBudget(account.settings.dailyBudget || 500);
+        setHourlyIncome(account.settings.hourlyIncome || 300);
+        setPersona(account.persona || 'Balanced Saver');
+        const loaded = (account.transactions ?? []) as LoggedTx[];
+        setTransactions(loaded.slice().reverse());
       })
       .catch(() => undefined);
     void loadPendingConfirmation()
@@ -126,25 +178,84 @@ export default function App() {
       .catch(() => undefined);
   }, []);
 
-  const completeOnboarding = async (persona: string) => {
-    await saveAppState({ onboardingComplete: true, persona });
-    const account = await loadAccountData();
-    await saveAccountData({ ...account, persona });
-    setMode('demo');
-  };
+  const { spentToday, savedByPausing } = useMemo(() => {
+    let spent = 0;
+    let saved = 0;
+    for (const tx of transactions) {
+      const amt = Number(tx.amount) || 0;
+      if (tx.confirmationState === 'cancelled') {
+        saved += amt;
+      } else {
+        spent += amt;
+      }
+    }
+    return { spentToday: spent, savedByPausing: saved };
+  }, [transactions]);
 
-  const logout = async () => {
-    await clearPrivateData();
-    await saveAppState({ onboardingComplete: false, persona: 'neutral' });
-    setProfileOpen(false);
-    setMode('splash');
-  };
+  const remainingBudget = useMemo(
+    () => Math.max(0, dailyBudget - spentToday),
+    [dailyBudget, spentToday],
+  );
+
+  useEffect(() => {
+    const fallback = buildLocalAdvisorLine(
+      transactions,
+      dailyBudget,
+      remainingBudget,
+    );
+    setAdvisorLine(fallback);
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      void chatWithCoach(
+        'Give a single short 1-line insight about my spending nature right now.',
+        persona,
+        {
+          walletContext: {
+            daily_budget: dailyBudget,
+            remaining_budget: remainingBudget,
+            spent_today: spentToday,
+            recent_transactions: transactions.slice(0, 5),
+          },
+        },
+      )
+        .then((res) => {
+          if (!cancelled && res?.answer) {
+            const singleLine = String(res.answer).split('\n')[0].trim();
+            if (singleLine) {
+              setAdvisorLine(singleLine);
+            }
+          }
+        })
+        .catch(() => undefined);
+    }, 250);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [transactions, dailyBudget, remainingBudget, spentToday, persona]);
 
   useEffect(() => {
     if (step === 'handoff') {
+      setHandoffOpen(true);
       void getInstalledUpiApps().then(setApps);
     }
   }, [step]);
+
+  const completeOnboarding = async (chosenPersona: string) => {
+    await saveAppState({ onboardingComplete: true, persona: chosenPersona });
+    const account = await loadAccountData();
+    await saveAccountData({ ...account, persona: chosenPersona });
+    setPersona(chosenPersona);
+    setMode('demo');
+  };
+
+  const handleLogout = async () => {
+    await clearPrivateData();
+    await saveAppState({ onboardingComplete: false, persona: 'neutral' });
+    setTransactions([]);
+    setProfileOpen(false);
+    setStep('home');
+  };
 
   const acceptUri = (value: string) => {
     const parsed = parseUpiUri(value);
@@ -155,7 +266,7 @@ export default function App() {
     setPayeeAddress(parsed.payeeAddress);
     setMerchant(parsed.payeeName);
     setCategory(inferMerchantCategory(parsed.payeeAddress));
-    setAmount(parsed.amount ? String(parsed.amount) : '120');
+    setAmount(parsed.amount ? String(parsed.amount) : '');
     void recordMerchantVisit(parsed.payeeAddress).then(setRepeatVisitCount);
     setStep('amount');
   };
@@ -190,29 +301,8 @@ export default function App() {
     }
   };
 
-  const evaluate = async () => {
-    const numericAmount = Number(amount);
-    if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
-      Alert.alert('Enter an amount', 'The amount must be greater than zero.');
-      return;
-    }
-
-    try {
-      const result = await evaluateSpend({
-        amount: numericAmount,
-        dailyBudget: 100,
-        merchant,
-        mood: 'bored',
-      });
-      setStep(result.alert_required ? 'alert' : 'handoff');
-    } catch {
-      setStep(numericAmount > 100 ? 'alert' : 'handoff');
-    }
-  };
-
   const savePending = async (
     confirmationState: 'pending' | 'confirmed' | 'cancelled',
-    justification?: string,
   ) => {
     const numericAmount = Number(amount);
     const upiUri = buildUpiUri({
@@ -227,78 +317,120 @@ export default function App() {
       upiUri,
       confirmationState,
       regretCheckAt: Date.now() + 24 * 60 * 60 * 1000,
-      justification,
     };
     setPending(value);
     await savePendingConfirmation(value);
+    return value;
   };
 
-  const cancelAndSave = async () => {
-    await savePending('cancelled');
-    setStep('confirm');
-  };
-
-  const proceed = async (justification?: string) => {
-    await savePending('pending', justification);
+  const proceedToPaymentApps = async () => {
+    const numericAmount = Number(amount);
+    if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
+      Alert.alert('Enter an amount', 'The amount must be greater than zero.');
+      return;
+    }
+    await savePending('pending');
+    setHandoffOpen(true);
     setStep('handoff');
   };
 
+  const cancelAndSaveFromAmount = async () => {
+    const numericAmount = Number(amount) || 0;
+    const entry = await savePending('cancelled');
+    await appendAccountTransaction({
+      idempotencyKey: entry.idempotencyKey,
+      amount: numericAmount,
+      merchant,
+      category,
+      confirmationState: 'cancelled',
+      timestamp: Date.now(),
+    });
+    setTransactions((prev) => [
+      {
+        id: entry.idempotencyKey,
+        merchant,
+        amount: numericAmount,
+        category,
+        confirmationState: 'cancelled',
+        timestamp: Date.now(),
+      },
+      ...prev,
+    ]);
+    await clearPendingConfirmation();
+    setPending(null);
+    setStep('home');
+    setActiveTab('home');
+    void createTransaction({
+      idempotencyKey: entry.idempotencyKey,
+      amount: numericAmount,
+      merchant,
+      confirmationState: 'cancelled',
+    }).catch(() => undefined);
+  };
+
   const handoff = async (packageName?: string) => {
-    if (!pending) {
-      await savePending('pending');
-    }
+    const activePending = pending ?? (await savePending('pending'));
     setHandoffOpen(false);
     const uri =
-      pending?.upiUri ??
+      activePending.upiUri ??
       buildUpiUri({
         payeeAddress,
         payeeName: merchant,
         amount: Number(amount),
       });
-    await launchUpi(uri, packageName);
-    setStep('confirm');
+    try {
+      await launchUpi(uri, packageName || undefined);
+      setStep('confirm');
+    } catch {
+      Alert.alert(
+        'No UPI App Found',
+        'Could not open a UPI payment app on this device.',
+      );
+      setStep('confirm');
+    }
   };
 
-  const logConfirmation = async (confirmationState: 'confirmed' | 'cancelled') => {
+  const logConfirmation = async (
+    confirmationState: 'confirmed' | 'cancelled',
+  ) => {
     if (!pending) {
+      setStep('home');
+      setActiveTab('home');
       return;
     }
-    try {
-      await createTransaction({
-        idempotencyKey: pending.idempotencyKey,
-        amount: pending.amount,
-        merchant: pending.merchant,
-        confirmationState,
-      });
-      await appendAccountTransaction({
-        idempotencyKey: pending.idempotencyKey,
-        amount: pending.amount,
-        merchant: pending.merchant,
-        confirmationState,
-        timestamp: Date.now(),
-      });
-      setLogStatus(
-        confirmationState === 'confirmed'
-          ? 'Payment logged'
-          : 'Cancelled payment logged',
-      );
-      await clearPendingConfirmation();
-      setPending(null);
-    } catch (error) {
-      setLogStatus(error instanceof Error ? error.message : 'Logging failed');
-    }
-  };
-
-  if (step === 'alert') {
-    return (
-      <RedAlertScreen
-        savedAmount={Number(amount)}
-        onCancel={() => void cancelAndSave()}
-        onProceed={(justification) => void proceed(justification)}
-        strictMode={strictMode}
-      />
+    const tx: LoggedTx = {
+      id: pending.idempotencyKey,
+      amount: pending.amount,
+      merchant: pending.merchant,
+      category,
+      confirmationState,
+      timestamp: Date.now(),
+    };
+    await appendAccountTransaction({
+      idempotencyKey: pending.idempotencyKey,
+      amount: pending.amount,
+      merchant: pending.merchant,
+      category,
+      confirmationState,
+      timestamp: Date.now(),
+    });
+    setTransactions((prev) => [tx, ...prev]);
+    setLogStatus(
+      confirmationState === 'confirmed'
+        ? 'Payment logged'
+        : 'Cancelled payment logged',
     );
-  }
+    await clearPendingConfirmation();
+    setPending(null);
+    setStep('home');
+    setActiveTab('home');
+    void createTransaction({
+      idempotencyKey: pending.idempotencyKey,
+      amount: pending.amount,
+      merchant: pending.merchant,
+      confirmationState,
+    }).catch(() => undefined);
+  };
 
   if (mode === 'splash') {
     return <SplashScreen onContinue={() => setMode('intro')} />;
@@ -311,70 +443,98 @@ export default function App() {
   if (mode === 'privacy') {
     return (
       <PrivacyPersonaScreen
-        onComplete={(persona) => void completeOnboarding(persona)}
+        onComplete={(chosen) => void completeOnboarding(chosen)}
       />
     );
   }
 
   if (step === 'confirm') {
     return (
-      <PendingConfirmationScreen
-        amount={pending?.amount ?? Number(amount)}
-        merchant={pending?.merchant ?? merchant}
-        status={logStatus}
-        onConfirmed={() => void logConfirmation('confirmed')}
-        onCancelled={() => void logConfirmation('cancelled')}
-      />
+      <>
+        <StatusBar barStyle="light-content" />
+        <PendingConfirmationScreen
+          amount={pending?.amount ?? Number(amount)}
+          merchant={pending?.merchant ?? merchant}
+          status={logStatus}
+          onConfirmed={() => void logConfirmation('confirmed')}
+          onCancelled={() => void logConfirmation('cancelled')}
+        />
+      </>
     );
   }
 
   if (step === 'handoff') {
     return (
-      <UPIHandoffScreen
-        apps={apps}
-        visible={handoffOpen}
-        onOpen={() => setHandoffOpen(true)}
-        onClose={() => setHandoffOpen(false)}
-        onSelect={(packageName) => void handoff(packageName)}
-      />
+      <>
+        <StatusBar barStyle="light-content" />
+        <UPIHandoffScreen
+          apps={apps}
+          visible={handoffOpen}
+          merchant={merchant}
+          amount={Number(amount) || 0}
+          onOpen={() => setHandoffOpen(true)}
+          onClose={() => {
+            setHandoffOpen(false);
+            setStep('amount');
+          }}
+          onSelect={(packageName) => void handoff(packageName)}
+        />
+      </>
     );
   }
 
   if (step === 'amount') {
     return (
-      <AmountPurseScreen
-        amount={Number(amount) || 0}
-        mood={mood}
-        category={category}
-        repeatVisitCount={repeatVisitCount}
-        hourlyIncome={hourlyIncome}
-        onAmountChange={setAmount}
-        onMoodChange={setMood}
-        onCategoryChange={(value) => {
-          setCategory(value);
-          void saveMerchantCategory(payeeAddress, value);
-        }}
-        onEvaluate={() => setStep('risk')}
-      />
+      <>
+        <StatusBar barStyle="light-content" />
+        <AmountPurseScreen
+          amount={Number(amount) || 0}
+          merchant={merchant}
+          remainingBudget={remainingBudget}
+          mood={mood}
+          category={category}
+          repeatVisitCount={repeatVisitCount}
+          hourlyIncome={hourlyIncome}
+          onAmountChange={setAmount}
+          onMoodChange={setMood}
+          onCategoryChange={(value) => {
+            setCategory(value);
+            void saveMerchantCategory(payeeAddress, value);
+          }}
+          onEvaluate={() => void proceedToPaymentApps()}
+          onCancelAndSave={() => void cancelAndSaveFromAmount()}
+          onBack={() => setStep('scan')}
+        />
+      </>
     );
-  }
-
-  if (step === 'risk') {
-    return <InstantRiskScreen onEvaluate={() => void evaluate()} />;
   }
 
   if (step === 'home') {
     if (profileOpen) {
-      return <ProfileSettingsScreen onLogout={() => void logout()} />;
+      return (
+        <>
+          <StatusBar barStyle="light-content" />
+          <ProfileSettingsScreen
+            onLogout={() => void handleLogout()}
+            onBack={() => setProfileOpen(false)}
+          />
+        </>
+      );
     }
 
     if (activeTab === 'statements') {
       return (
         <View style={styles.tabPage}>
+          <StatusBar barStyle="light-content" />
           <Suspense fallback={<View style={styles.loading} />}>
-            <StatementsSpendMapScreen />
+            <StatementsSpendMapScreen localTransactions={transactions} />
           </Suspense>
-          <TabBar active={activeTab} onChange={setActiveTab} onProfile={() => setProfileOpen(true)} />
+          <TabBar
+            active={activeTab}
+            onChange={setActiveTab}
+            onProfile={() => setProfileOpen(true)}
+            onScan={() => setStep('scan')}
+          />
         </View>
       );
     }
@@ -382,8 +542,14 @@ export default function App() {
     if (activeTab === 'savings') {
       return (
         <View style={styles.tabPage}>
+          <StatusBar barStyle="light-content" />
           <IntelligenceSavingsScreen />
-          <TabBar active={activeTab} onChange={setActiveTab} onProfile={() => setProfileOpen(true)} />
+          <TabBar
+            active={activeTab}
+            onChange={setActiveTab}
+            onProfile={() => setProfileOpen(true)}
+            onScan={() => setStep('scan')}
+          />
         </View>
       );
     }
@@ -391,160 +557,142 @@ export default function App() {
     if (activeTab === 'coach') {
       return (
         <View style={styles.tabPage}>
+          <StatusBar barStyle="light-content" />
           <AICoachScreen />
-          <TabBar active={activeTab} onChange={setActiveTab} onProfile={() => setProfileOpen(true)} />
+          <TabBar
+            active={activeTab}
+            onChange={setActiveTab}
+            onProfile={() => setProfileOpen(true)}
+            onScan={() => setStep('scan')}
+          />
         </View>
       );
     }
 
     return (
       <View style={styles.tabPage}>
+        <StatusBar barStyle="light-content" />
         <HomeScreen
-          remainingBudget={dailyBudget}
+          remainingBudget={remainingBudget}
           dailyBudget={dailyBudget}
-          savedByPausing={240}
+          savedByPausing={savedByPausing}
+          advisorLine={advisorLine}
+          transactions={transactions}
+          onScan={() => setStep('scan')}
+          onNavigateTab={setActiveTab}
+        />
+        <TabBar
+          active={activeTab}
+          onChange={setActiveTab}
+          onProfile={() => setProfileOpen(true)}
           onScan={() => setStep('scan')}
         />
-        <TabBar active={activeTab} onChange={setActiveTab} onProfile={() => setProfileOpen(true)} />
       </View>
     );
   }
 
   return (
-    <Suspense fallback={<View style={styles.loading} />}>
-      <QRScannerScreen
-        manualUri={manualUri}
-        onManualUriChange={setManualUri}
-        onUseUri={() => acceptUri(manualUri)}
-        onBarcodeScanned={acceptUri}
-        onVoiceTranscript={(text) => void handleVoiceTranscript(text)}
-        onVoiceAudio={(base64, language) =>
-          void handleVoiceAudio(base64, language)
-        }
-      />
-    </Suspense>
+    <AuthProvider>
+      <Suspense fallback={<View style={styles.loading} />}>
+        <StatusBar barStyle="light-content" />
+        <QRScannerScreen
+          manualUri={manualUri}
+          onManualUriChange={setManualUri}
+          onUseUri={() => acceptUri(manualUri)}
+          onBarcodeScanned={acceptUri}
+          onVoiceTranscript={(text) => void handleVoiceTranscript(text)}
+          onVoiceAudio={(base64, language) =>
+            void handleVoiceAudio(base64, language)
+          }
+          onBack={() => setStep('home')}
+        />
+      </Suspense>
+    </AuthProvider>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: 24,
-    justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
-  },
-  emptyState: {
-    padding: 16,
-    color: '#64748B',
-    textAlign: 'center',
-  },
-  cameraContainer: {
-    flex: 1,
-  },
-  cameraOverlay: {
-    position: 'absolute',
-    top: 80,
-    left: 24,
-    right: 24,
-    padding: 16,
-    borderRadius: 16,
-    backgroundColor: 'rgba(15, 23, 42, 0.75)',
-  },
-  cameraTitle: {
-    color: '#FFFFFF',
-    fontSize: 22,
-    fontWeight: '800',
-    textAlign: 'center',
-  },
-  title: {
-    marginBottom: 24,
-    fontSize: 28,
-    fontWeight: '800',
-    color: '#0F172A',
-  },
-  input: {
-    marginBottom: 16,
-    padding: 16,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#CBD5E1',
-    backgroundColor: '#FFFFFF',
-  },
-  amount: {
-    marginBottom: 16,
-    fontSize: 36,
-    fontWeight: '800',
-    color: '#0F172A',
-  },
-  primary: {
-    position: 'absolute',
-    left: 24,
-    right: 24,
-    bottom: 36,
-    padding: 18,
-    borderRadius: 16,
-    backgroundColor: '#16A34A',
-  },
-  primaryText: {
-    color: '#FFFFFF',
-    textAlign: 'center',
-    fontWeight: '800',
-  },
-  secondary: {
-    position: 'absolute',
-    left: 24,
-    right: 24,
-    bottom: 108,
-    padding: 18,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: '#DC2626',
-  },
-  secondaryText: {
-    color: '#991B1B',
-    textAlign: 'center',
-    fontWeight: '700',
-  },
-  appRow: {
-    padding: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
-  },
-  appText: {
-    fontSize: 18,
-    fontWeight: '700',
-  },
-  status: {
-    marginTop: 16,
-    textAlign: 'center',
-    color: '#166534',
-  },
-  repeat: {
-    marginTop: 12,
-    color: '#475569',
-  },
   loading: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#0B0D14',
   },
   tabPage: {
     flex: 1,
+    backgroundColor: '#0B0D14',
   },
   tabBar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-around',
-    paddingHorizontal: 12,
-    paddingVertical: 14,
-    backgroundColor: '#FFFFFF',
+    paddingHorizontal: 10,
+    paddingVertical: 10,
+    backgroundColor: '#121622',
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255, 255, 255, 0.14)',
+  },
+  tabItem: {
+    alignItems: 'center',
+    gap: 2,
+  },
+  tabIcon: {
+    fontSize: 14,
+    color: '#94A3B8',
   },
   tabText: {
-    color: '#64748B',
-    fontSize: 12,
+    color: '#94A3B8',
+    fontSize: 11,
     fontWeight: '700',
   },
   tabActive: {
-    color: '#16A34A',
+    color: '#C4B5FD',
+  },
+  qrFab: {
+    width: 48,
+    height: 48,
+    marginTop: -22,
+    borderRadius: 16,
+    backgroundColor: '#7B3FE4',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1.5,
+    borderColor: 'rgba(255, 255, 255, 0.45)',
+  },
+  qrFabText: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '800',
+  },
+  // Login screen styles (shown when user is not authenticated)
+  center: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  welcomeTitle: {
+    fontSize: 24,
+    fontWeight: '800',
+    color: tokens.palette.textPrimary,
+    marginBottom: 10,
+    textAlign: 'center',
+  },
+  welcomeSub: {
+    fontSize: 14,
+    color: tokens.palette.textMuted,
+    marginBottom: 20,
+    textAlign: 'center',
+  },
+  continueBtn: {
+    backgroundColor: tokens.palette.violetBright,
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    borderRadius: 12,
+  },
+  continueText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '800',
+    textAlign: 'center',
   },
 });
 
@@ -552,27 +700,72 @@ function TabBar({
   active,
   onChange,
   onProfile,
+  onScan,
 }: {
   active: Tab;
   onChange: (tab: Tab) => void;
   onProfile: () => void;
+  onScan?: () => void;
 }) {
-  const tabs: Array<{ key: Tab; label: string }> = [
-    { key: 'home', label: 'Home' },
-    { key: 'statements', label: 'Statements' },
-    { key: 'savings', label: 'Savings' },
-    { key: 'coach', label: 'Coach' },
+  const leftTabs: Array<{ key: Tab; label: string; icon: string }> = [
+    { key: 'home', label: 'Home', icon: '⌂' },
+    { key: 'statements', label: 'Statements', icon: '▤' },
+  ];
+  const rightTabs: Array<{ key: Tab; label: string; icon: string }> = [
+    { key: 'savings', label: 'Savings', icon: '◎' },
+    { key: 'coach', label: 'Coach', icon: '✦' },
   ];
   return (
     <View style={styles.tabBar}>
-      {tabs.map((tab) => (
-        <Pressable key={tab.key} onPress={() => onChange(tab.key)}>
+      {leftTabs.map((tab) => (
+        <Pressable
+          key={tab.key}
+          accessibilityRole="tab"
+          accessibilityLabel={tab.label}
+          style={styles.tabItem}
+          onPress={() => onChange(tab.key)}
+        >
+          <Text style={[styles.tabIcon, active === tab.key && styles.tabActive]}>
+            {tab.icon}
+          </Text>
           <Text style={[styles.tabText, active === tab.key && styles.tabActive]}>
             {tab.label}
           </Text>
         </Pressable>
       ))}
-      <Pressable onPress={onProfile}>
+      {onScan ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Scan UPI QR"
+          style={styles.qrFab}
+          onPress={onScan}
+        >
+          <Text style={styles.qrFabText}>QR</Text>
+        </Pressable>
+      ) : null}
+      {rightTabs.map((tab) => (
+        <Pressable
+          key={tab.key}
+          accessibilityRole="tab"
+          accessibilityLabel={tab.label}
+          style={styles.tabItem}
+          onPress={() => onChange(tab.key)}
+        >
+          <Text style={[styles.tabIcon, active === tab.key && styles.tabActive]}>
+            {tab.icon}
+          </Text>
+          <Text style={[styles.tabText, active === tab.key && styles.tabActive]}>
+            {tab.label}
+          </Text>
+        </Pressable>
+      ))}
+      <Pressable
+        accessibilityRole="tab"
+        accessibilityLabel="Profile"
+        style={styles.tabItem}
+        onPress={onProfile}
+      >
+        <Text style={styles.tabIcon}>○</Text>
         <Text style={styles.tabText}>Profile</Text>
       </Pressable>
     </View>

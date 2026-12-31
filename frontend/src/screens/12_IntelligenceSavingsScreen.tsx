@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { DemoDataBadge } from '../components/DemoDataBadge';
 import { RupeeText } from '../components/RupeeText';
+import { useSafeInsets } from '../hooks/useSafeInsets';
 import {
   loadSavingsState,
   saveSavingsState,
@@ -15,6 +16,7 @@ import {
 } from '../state/accountStore';
 
 export function IntelligenceSavingsScreen() {
+  const insets = useSafeInsets();
   const [streak, setStreak] = useState(0);
   const [skipped, setSkipped] = useState(100);
   const [roundUp, setRoundUp] = useState(0);
@@ -42,12 +44,33 @@ export function IntelligenceSavingsScreen() {
   };
   const projectedSip = skipped * 12 * 10;
   return (
-    <View style={styles.container}>
+    <ScrollView
+      style={styles.scroll}
+      contentContainerStyle={[styles.container, { paddingTop: insets.top + 12 }]}
+    >
       <Text style={styles.title}>Intelligence & Savings</Text>
       <DemoDataBadge />
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>No-Spend Streak</Text>
-        <Text style={styles.value}>{streak} days</Text>
+      <View style={styles.streakCard}>
+        <View style={styles.streakHeader}>
+          <View>
+            <Text style={styles.streakEyebrow}>NO-SPEND STREAK</Text>
+            <Text style={styles.streakValue}>{streak} days 🔥</Text>
+          </View>
+          <View style={styles.dayRow}>
+            {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((day, idx) => (
+              <View
+                key={`${day}-${idx}`}
+                style={[styles.dayPill, idx < streak && styles.dayPillActive]}
+              >
+                <Text
+                  style={[styles.dayText, idx < streak && styles.dayTextActive]}
+                >
+                  {day}
+                </Text>
+              </View>
+            ))}
+          </View>
+        </View>
         <Text style={styles.note}>
           {noSpendDates.length ? noSpendDates.join(', ') : 'No dates yet'}
         </Text>
@@ -157,6 +180,14 @@ export function IntelligenceSavingsScreen() {
         <Text style={styles.value}>
           {Math.round((goalSaved / goalTarget) * 100)}% complete
         </Text>
+        <View style={styles.goalTrack}>
+          <View
+            style={[
+              styles.goalFill,
+              { width: `${Math.min(100, Math.round((goalSaved / goalTarget) * 100))}%` },
+            ]}
+          />
+        </View>
         <Text style={styles.note}>
           ₹{goalSaved.toFixed(0)} saved • ₹{(goalTarget - goalSaved).toFixed(0)} remaining
         </Text>
@@ -175,17 +206,87 @@ export function IntelligenceSavingsScreen() {
       <Text style={styles.note}>
         SIP assumption: ₹{skipped} monthly, 10 years, illustrative only
       </Text>
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 24, backgroundColor: '#F8FAFC' },
-  title: { fontSize: 28, fontWeight: '800', color: '#0F172A' },
-  card: { marginTop: 16, padding: 20, borderRadius: 16, backgroundColor: '#FFFFFF' },
-  cardTitle: { color: '#475569', fontWeight: '700' },
-  value: { marginTop: 8, fontSize: 24, fontWeight: '800' },
-  button: { marginTop: 12, padding: 14, borderRadius: 12, backgroundColor: '#16A34A' },
-  buttonText: { color: '#FFFFFF', textAlign: 'center', fontWeight: '700' },
-  note: { marginTop: 16, color: '#64748B', textAlign: 'center' },
+  scroll: { flex: 1, backgroundColor: '#0B0D14' },
+  container: { flexGrow: 1, padding: 20, paddingBottom: 28, backgroundColor: '#0B0D14' },
+  title: { fontSize: 24, fontWeight: '800', color: '#F8FAFC' },
+  streakCard: {
+    marginTop: 12,
+    padding: 16,
+    borderRadius: 18,
+    backgroundColor: '#121622',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.14)',
+  },
+  streakHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  streakEyebrow: {
+    color: '#6EE7B7',
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 0.8,
+  },
+  streakValue: {
+    color: '#FFFFFF',
+    fontSize: 20,
+    fontWeight: '800',
+    marginTop: 2,
+  },
+  dayRow: {
+    flexDirection: 'row',
+    gap: 4,
+  },
+  dayPill: {
+    width: 22,
+    height: 22,
+    borderRadius: 6,
+    backgroundColor: 'rgba(255,255,255,0.1)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  dayPillActive: {
+    backgroundColor: 'rgba(16, 185, 129, 0.28)',
+    borderWidth: 1,
+    borderColor: 'rgba(110, 231, 183, 0.45)',
+  },
+  dayText: {
+    color: '#94A3B8',
+    fontSize: 10,
+    fontWeight: '800',
+  },
+  dayTextActive: {
+    color: '#A7F3D0',
+  },
+  card: {
+    marginTop: 12,
+    padding: 16,
+    borderRadius: 18,
+    backgroundColor: '#F1F5FF',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.85)',
+  },
+  cardTitle: { color: '#5F259F', fontWeight: '800', fontSize: 13 },
+  value: { marginTop: 6, fontSize: 20, fontWeight: '800', color: '#0F172A' },
+  goalTrack: {
+    marginTop: 8,
+    height: 8,
+    borderRadius: 99,
+    backgroundColor: '#CBD5E1',
+    overflow: 'hidden',
+  },
+  goalFill: {
+    height: '100%',
+    borderRadius: 99,
+    backgroundColor: '#5F259F',
+  },
+  button: { marginTop: 10, padding: 12, borderRadius: 12, backgroundColor: '#7B3FE4' },
+  buttonText: { color: '#FFFFFF', textAlign: 'center', fontWeight: '800' },
+  note: { marginTop: 10, color: '#94A3B8', textAlign: 'center', fontSize: 12 },
 });

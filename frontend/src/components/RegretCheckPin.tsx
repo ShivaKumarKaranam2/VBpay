@@ -10,12 +10,16 @@ export function RegretCheckPin() {
 
 const styles = StyleSheet.create({
   pin: {
+    marginTop: 10,
     padding: 12,
     borderRadius: 12,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: 'rgba(245, 158, 11, 0.16)',
+    borderWidth: 1,
+    borderColor: 'rgba(251, 191, 36, 0.35)',
   },
   text: {
-    color: '#92400E',
+    color: '#FDE68A',
     fontWeight: '700',
+    fontSize: 12,
   },
 });

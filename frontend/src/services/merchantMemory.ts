@@ -1,20 +1,18 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { saveMerchantMemory } from '../state/accountStore';
+import {
+  saveMerchantMemory,
+  type MerchantMemoryRecord,
+} from '../state/accountStore';
+import { STORAGE_KEYS } from '../state/storageKeys';
 
-type MerchantMemory = {
-  merchantUpiId: string;
-  repeatVisitCount: number;
-  category: string;
-};
-
-const KEY = 'vbpay.merchant-memory';
+const KEY = STORAGE_KEYS.merchantMemory;
 
 export async function recordMerchantVisit(
   merchantUpiId: string,
 ): Promise<number> {
   const raw = await AsyncStorage.getItem(KEY);
-  const records = raw ? (JSON.parse(raw) as MerchantMemory[]) : [];
+  const records = raw ? (JSON.parse(raw) as MerchantMemoryRecord[]) : [];
   const existing = records.find((record) => record.merchantUpiId === merchantUpiId);
   const repeatVisitCount = (existing?.repeatVisitCount ?? 0) + 1;
   const next = records.filter((record) => record.merchantUpiId !== merchantUpiId);
@@ -47,7 +45,7 @@ export async function saveMerchantCategory(
   category: string,
 ): Promise<void> {
   const raw = await AsyncStorage.getItem(KEY);
-  const records = raw ? (JSON.parse(raw) as MerchantMemory[]) : [];
+  const records = raw ? (JSON.parse(raw) as MerchantMemoryRecord[]) : [];
   const next = records.map((record) =>
     record.merchantUpiId === merchantUpiId
       ? { ...record, category }

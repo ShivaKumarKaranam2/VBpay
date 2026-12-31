@@ -1,5 +1,36 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { STORAGE_KEYS } from './storageKeys';
+
+export type LoggedTx = {
+  id?: string;
+  idempotencyKey?: string;
+  amount: number;
+  merchant: string;
+  category?: string;
+  confirmationState?: 'confirmed' | 'cancelled' | 'launched';
+  timestamp?: number;
+};
+
+export type MerchantMemoryRecord = {
+  merchantUpiId: string;
+  repeatVisitCount: number;
+  category: string;
+};
+
+export type RoundUpEntry = {
+  amount: number;
+  status?: string;
+  demoData?: boolean;
+  timestamp: number;
+};
+
+export type SocialSplitEntry = {
+  amount: number;
+  settlementState: string;
+  timestamp: number;
+};
+
 export type AccountData = {
   accountId: string;
   persona: string;
@@ -10,13 +41,11 @@ export type AccountData = {
     primaryGoal: string;
     listenerEnabled: boolean;
   };
-  transactions: Array<Record<string, unknown>>;
-  merchantMemory: Array<Record<string, unknown>>;
-  roundUpLedger: Array<Record<string, unknown>>;
-  socialSplits: Array<Record<string, unknown>>;
+  transactions: LoggedTx[];
+  merchantMemory: MerchantMemoryRecord[];
+  roundUpLedger: RoundUpEntry[];
+  socialSplits: SocialSplitEntry[];
 };
-
-const KEY = 'vbpay.account.current';
 
 export const defaultAccountData: AccountData = {
   accountId: 'current-user',
@@ -35,22 +64,22 @@ export const defaultAccountData: AccountData = {
 };
 
 export async function loadAccountData(): Promise<AccountData> {
-  const raw = await AsyncStorage.getItem(KEY);
+  const raw = await AsyncStorage.getItem(STORAGE_KEYS.accountCurrent);
   return raw
     ? ({ ...defaultAccountData, ...JSON.parse(raw) } as AccountData)
     : defaultAccountData;
 }
 
 export async function saveAccountData(value: AccountData): Promise<void> {
-  await AsyncStorage.setItem(KEY, JSON.stringify(value));
+  await AsyncStorage.setItem(STORAGE_KEYS.accountCurrent, JSON.stringify(value));
 }
 
 export async function clearAccountData(): Promise<void> {
-  await AsyncStorage.removeItem(KEY);
+  await AsyncStorage.removeItem(STORAGE_KEYS.accountCurrent);
 }
 
 export async function appendAccountTransaction(
-  transaction: Record<string, unknown>,
+  transaction: LoggedTx,
 ): Promise<void> {
   const account = await loadAccountData();
   await saveAccountData({
@@ -60,21 +89,21 @@ export async function appendAccountTransaction(
 }
 
 export async function saveMerchantMemory(
-  merchantMemory: Array<Record<string, unknown>>,
+  merchantMemory: MerchantMemoryRecord[],
 ): Promise<void> {
   const account = await loadAccountData();
   await saveAccountData({ ...account, merchantMemory });
 }
 
 export async function saveRoundUpLedger(
-  roundUpLedger: Array<Record<string, unknown>>,
+  roundUpLedger: RoundUpEntry[],
 ): Promise<void> {
   const account = await loadAccountData();
   await saveAccountData({ ...account, roundUpLedger });
 }
 
 export async function saveSocialSplits(
-  socialSplits: Array<Record<string, unknown>>,
+  socialSplits: SocialSplitEntry[],
 ): Promise<void> {
   const account = await loadAccountData();
   await saveAccountData({ ...account, socialSplits });

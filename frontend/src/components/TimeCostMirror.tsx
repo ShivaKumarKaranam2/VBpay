@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import { RupeeText } from './RupeeText';
+import { tokens } from '../theme/tokens';
 
 export function TimeCostMirror({
   amount,
@@ -13,27 +14,46 @@ export function TimeCostMirror({
   const tenYearMirror = amount * 12 * 10;
   return (
     <View style={styles.container}>
-      <Text style={styles.label}>Time cost</Text>
-      <RupeeText style={styles.value}>{hours.toFixed(1)} hours of income</RupeeText>
-      <Text style={styles.label}>10-year savings mirror</Text>
-      <RupeeText style={styles.value}>₹{tenYearMirror.toFixed(0)}</RupeeText>
+      <View style={styles.col}>
+        <Text style={styles.label}>Time cost</Text>
+        <RupeeText style={styles.value}>{hours.toFixed(1)} hours of income</RupeeText>
+      </View>
+      <View style={styles.col}>
+        <Text style={styles.label}>10-year savings mirror</Text>
+        <RupeeText style={styles.mirrorValue}>₹{tenYearMirror.toFixed(0)}</RupeeText>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    gap: 6,
-    padding: 16,
+    marginTop: 12,
+    flexDirection: 'row',
+    gap: 12,
+    padding: 14,
     borderRadius: 16,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: tokens.palette.iceGlass,
+    borderWidth: 1,
+    borderColor: tokens.palette.iceBorder,
+  },
+  col: {
+    flex: 1,
+    gap: 4,
   },
   label: {
-    color: '#475569',
-    fontSize: 12,
+    color: tokens.palette.inkMuted,
+    fontSize: 11,
+    fontWeight: '700',
   },
   value: {
-    color: '#0F172A',
-    fontWeight: '700',
+    color: tokens.palette.inkDark,
+    fontWeight: '800',
+    fontSize: 13,
+  },
+  mirrorValue: {
+    color: '#047857',
+    fontWeight: '800',
+    fontSize: 14,
   },
 });

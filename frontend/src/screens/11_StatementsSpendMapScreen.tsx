@@ -8,18 +8,48 @@ import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { fetchStatement } from '../services/api';
 import { DemoDataBadge } from '../components/DemoDataBadge';
 import { RupeeText } from '../components/RupeeText';
+import { useSafeInsets } from '../hooks/useSafeInsets';
 import { tokens } from '../theme/tokens';
 
 const periods = ['Daily', 'Weekly', 'Monthly', 'Yearly'] as const;
 
-export function StatementsSpendMapScreen() {
+export function StatementsSpendMapScreen({
+  localTransactions = [],
+}: {
+  localTransactions?: Array<{
+    id?: string;
+    amount: number;
+    merchant: string;
+    category?: string;
+    confirmationState?: string;
+  }>;
+}) {
+  const insets = useSafeInsets();
   const [period, setPeriod] = useState<(typeof periods)[number]>('Daily');
   const [total, setTotal] = useState(0);
   const [transactions, setTransactions] = useState<
     Array<{ id: string; amount: number; merchant: string; category: string }>
   >([]);
   const [location, setLocation] = useState<Location.LocationObjectCoords | null>(null);
-  const categoryTotals = transactions.reduce<Record<string, number>>(
+  const mergedTransactions = [
+    ...localTransactions.map((tx, idx) => ({
+      id: tx.id ?? `local-${idx}`,
+      amount: Number(tx.amount) || 0,
+      merchant: tx.merchant || 'Merchant',
+      category:
+        tx.confirmationState === 'cancelled'
+          ? 'Saved'
+          : tx.category || 'Other',
+    })),
+    ...transactions,
+  ];
+  const displayTotal =
+    localTransactions.reduce(
+      (sum, tx) =>
+        tx.confirmationState === 'cancelled' ? sum : sum + (Number(tx.amount) || 0),
+      0,
+    ) || total;
+  const categoryTotals = mergedTransactions.reduce<Record<string, number>>(
     (totals, transaction) => {
       totals[transaction.category] =
         (totals[transaction.category] ?? 0) + transaction.amount;
@@ -63,7 +93,7 @@ export function StatementsSpendMapScreen() {
     }
   };
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { paddingTop: insets.top + 12 }]}>
       <Text style={styles.title}>Statements & Spend Map</Text>
       <DemoDataBadge />
       <View style={styles.periodRow}>
@@ -79,8 +109,10 @@ export function StatementsSpendMapScreen() {
       </View>
       <View style={styles.card}>
         <Text style={styles.cardTitle}>{period} statement</Text>
-        <RupeeText style={styles.copy}>Demo data • ₹{total.toFixed(2)} spent</RupeeText>
-        {transactions.slice(0, 3).map((transaction) => (
+        <RupeeText style={styles.copy}>
+          ₹{displayTotal.toFixed(2)} spent • {mergedTransactions.length} entries
+        </RupeeText>
+        {mergedTransactions.slice(0, 4).map((transaction) => (
           <RupeeText key={transaction.id} style={styles.entry}>
             {transaction.category} • {transaction.merchant} • ₹{transaction.amount}
           </RupeeText>
@@ -175,14 +207,25 @@ export function StatementsSpendMapScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 24, backgroundColor: '#F8FAFC' },
-  title: { fontSize: 28, fontWeight: '800', color: '#0F172A' },
+  container: { flex: 1, padding: 24, paddingTop: 48, backgroundColor: '#0B0D14' },
+  title: { fontSize: 28, fontWeight: '800', color: '#F8FAFC' },
   periodRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 16 },
-  period: { padding: 10, borderRadius: 12, backgroundColor: '#E2E8F0' },
-  active: { backgroundColor: '#BBF7D0' },
-  card: { marginTop: 16, padding: 20, borderRadius: 16, backgroundColor: '#FFFFFF' },
-  cardTitle: { fontSize: 18, fontWeight: '700' },
-  copy: { marginTop: 8, color: '#64748B' },
+  period: {
+    padding: 10,
+    borderRadius: 12,
+    backgroundColor: '#121622',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.14)',
+  },
+  active: { backgroundColor: '#7B3FE4', borderColor: '#C4B5FD' },
+  card: {
+    marginTop: 16,
+    padding: 20,
+    borderRadius: 20,
+    backgroundColor: '#F1F5FF',
+  },
+  cardTitle: { fontSize: 18, fontWeight: '800', color: '#0F172A' },
+  copy: { marginTop: 8, color: '#475569' },
   entry: { marginTop: 6, color: '#334155' },
   map: {
     flex: 1,
@@ -190,18 +233,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 20,
-    backgroundColor: '#DBEAFE',
+    backgroundColor: '#121622',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.14)',
+    padding: 12,
   },
   mapView: {
     width: '100%',
     height: '100%',
   },
-  mapText: { color: '#1E3A8A', fontWeight: '700' },
+  mapText: { color: '#C4B5FD', fontWeight: '700', textAlign: 'center' },
   export: {
     marginTop: 12,
     padding: 16,
-    borderRadius: 12,
-    backgroundColor: '#16A34A',
+    borderRadius: 14,
+    backgroundColor: '#7B3FE4',
   },
   exportText: {
     color: '#FFFFFF',
@@ -211,11 +257,11 @@ const styles = StyleSheet.create({
   insights: {
     marginTop: 12,
     padding: 14,
-    borderRadius: 12,
-    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    backgroundColor: '#F1F5FF',
   },
   insight: {
     marginBottom: 6,
-    color: '#334155',
+    color: '#0F172A',
   },
 });

@@ -69,7 +69,9 @@ jest.mock('react-native-gifted-charts', () => ({
 }));
 
 jest.mock('react-native-upi-launcher', () => ({
-  fetchUpiApps: jest.fn().mockResolvedValue([]),
+  fetchUpiApps: jest.fn().mockResolvedValue([
+    { package: 'com.phonepe.app', name: 'PhonePe' },
+  ]),
   openUpiIntent: jest.fn().mockResolvedValue(undefined),
 }));
 
@@ -79,75 +81,55 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
   removeItem: jest.fn().mockResolvedValue(undefined),
 }));
 
-describe('VBpay demo loop', () => {
-  it('moves from onboarding through URI entry to instant risk', async () => {
-    globalThis.fetch = jest.fn().mockImplementation(async (url: string) => {
-      const persona = url.includes('/persona/submit');
-      return {
-        ok: true,
-        json: async () =>
-          persona
-            ? { persona: 'Balanced Saver', confidence: 0.8 }
-            : {
-                impulse_probability: 0.8,
-                alert_required: true,
-                reason: 'Impulsive mood',
-                source: 'deterministic_fallback',
-              },
-      };
-    });
+describe('VBpay core payment flow', () => {
+  it('opens directly to Home, scans, decides budget instantly, and opens UPI handoff', async () => {
+    globalThis.fetch = jest.fn().mockImplementation(async () => ({
+      ok: true,
+      json: async () => ({
+        answer: 'Steady start today — ₹500 budget ready.',
+        model: 'sarvam-105b',
+      }),
+    }));
 
-    const { getByLabelText, getByText, getByTestId } = await render(<App />);
+    const { getByLabelText, getByText } = await render(<App />);
 
     await waitFor(() => {
-      expect(getByText('Continue')).toBeTruthy();
+      expect(getByText('QR Scan')).toBeTruthy();
     });
-    await act(async () => {
-      fireEvent.press(getByText('Continue'));
-    });
-    await act(async () => {
-      fireEvent.press(getByText('Next'));
-    });
-    await act(async () => {
-      fireEvent.press(getByText('Next'));
-    });
-    await act(async () => {
-      fireEvent.press(getByText('Continue'));
-    });
-    for (let card = 0; card < 4; card += 1) {
-      await act(async () => {
-        fireEvent.press(getByText('Quick impulse now'));
-      });
-      await act(async () => {
-        fireEvent.press(getByText('Next'));
-      });
-    }
-    await act(async () => {
-      fireEvent.press(getByText('Quick impulse now'));
-    });
-    await act(async () => {
-      fireEvent.press(getByText('Start VBpay'));
-    });
+
     await act(async () => {
       fireEvent.press(getByText('QR Scan'));
     });
+
     await act(async () => {
       fireEvent.changeText(
         getByLabelText('UPI URI'),
         'upi://pay?pa=merchant@upi&pn=Coffee%20Shop&am=120&cu=INR',
       );
     });
+
     await act(async () => {
       fireEvent.press(getByText('Use URI').parent!);
     });
+
     await waitFor(() => {
       expect(getByLabelText('Payment amount')).toBeTruthy();
     });
-    fireEvent.changeText(getByLabelText('Payment amount'), '120');
-    fireEvent.press(getByText('Check Spend Risk'));
-    await waitFor(() => {
-      expect(getByText('Evaluate Spend')).toBeTruthy();
+
+    // Over-budget check (default accountStore budget is 100 -> 650 triggers Red Alert inline)
+    await act(async () => {
+      fireEvent.changeText(getByLabelText('Payment amount'), '650');
     });
-    expect(getByTestId('evaluate-spend')).toBeTruthy();
+    expect(getByText(/Out of budget by ₹550/)).toBeTruthy();
+    expect(getByText('Proceed to Pay ₹650')).toBeTruthy();
+
+    // Direct handoff to payment app chooser (no intermediate risk screen)
+    await act(async () => {
+      fireEvent.press(getByText('Proceed to Pay ₹650'));
+    });
+
+    await waitFor(() => {
+      expect(getByText('PhonePe')).toBeTruthy();
+    });
   });
 });

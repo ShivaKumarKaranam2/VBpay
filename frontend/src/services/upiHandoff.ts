@@ -5,12 +5,28 @@ export type UpiApp = {
   appName: string;
 };
 
+type RawUpiApp = {
+  packageName?: string;
+  appName?: string;
+  package?: string;
+  name?: string;
+};
+
 export async function getInstalledUpiApps(): Promise<UpiApp[]> {
   try {
     const launcher = require('react-native-upi-launcher') as {
-      fetchUpiApps: () => Promise<UpiApp[]>;
+      fetchUpiApps: () => Promise<RawUpiApp[]>;
     };
-    return await launcher.fetchUpiApps();
+    const rawApps = await launcher.fetchUpiApps();
+    if (!Array.isArray(rawApps)) {
+      return [];
+    }
+    return rawApps
+      .map((item) => ({
+        packageName: item.packageName ?? item.package ?? '',
+        appName: item.appName ?? item.name ?? item.packageName ?? item.package ?? 'UPI App',
+      }))
+      .filter((item) => Boolean(item.packageName));
   } catch {
     return [];
   }
@@ -20,12 +36,16 @@ export async function launchUpi(
   uri: string,
   packageName?: string,
 ): Promise<void> {
-  try {
-    const launcher = require('react-native-upi-launcher') as {
-      openUpiIntent: (uri: string, packageName?: string) => Promise<void>;
-    };
-    await launcher.openUpiIntent(uri, packageName);
-  } catch {
-    await Linking.openURL(uri);
+  if (packageName) {
+    try {
+      const launcher = require('react-native-upi-launcher') as {
+        openUpiIntent: (uri: string, packageName?: string) => Promise<void>;
+      };
+      await launcher.openUpiIntent(uri, packageName);
+      return;
+    } catch {
+      // Fall back to system UPI chooser
+    }
   }
+  await Linking.openURL(uri);
 }

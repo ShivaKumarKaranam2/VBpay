@@ -34,6 +34,10 @@ export function RedAlert({
   }, [note]);
   return (
     <View style={styles.container}>
+      <View style={styles.topPills}>
+        <Text style={styles.pill}>⚠ OVER DAILY PLAN</Text>
+        <Text style={styles.pillLight}>YOUR PACE</Text>
+      </View>
       <Text style={styles.icon}>×</Text>
       <Text style={styles.title}>Pause before you pay</Text>
       <Text style={styles.copy}>
@@ -70,6 +74,7 @@ export function RedAlert({
           value={justification}
           onChangeText={setJustification}
           placeholder="Optional emergency / justification"
+          placeholderTextColor="rgba(255,255,255,0.65)"
           style={styles.input}
         />
       ) : null}
@@ -92,72 +97,97 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     padding: 28,
-    backgroundColor: '#FFF1F2',
+    backgroundColor: '#7F1D1D',
+  },
+  topPills: {
+    position: 'absolute',
+    top: 48,
+    left: 24,
+    right: 24,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  pill: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+    backgroundColor: 'rgba(0,0,0,0.35)',
+    color: '#FFFFFF',
+    fontSize: 11,
+    fontWeight: '800',
+  },
+  pillLight: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    color: '#FFFFFF',
+    fontSize: 11,
+    fontWeight: '800',
   },
   icon: {
     fontSize: 56,
-    color: '#DC2626',
+    color: '#FCA5A5',
   },
   title: {
-    marginTop: 12,
-    fontSize: 30,
+    fontSize: 28,
     fontWeight: '800',
-    color: '#7F1D1D',
+    color: '#FFFFFF',
+    textAlign: 'center',
   },
   copy: {
-    marginTop: 12,
-    marginBottom: 28,
+    marginTop: 10,
+    color: '#FEE2E2',
     textAlign: 'center',
-    color: '#991B1B',
+    lineHeight: 22,
   },
   flyingNote: {
-    fontSize: 34,
-    color: '#16A34A',
+    marginTop: 18,
+    fontSize: 40,
     fontWeight: '800',
+    color: '#FDE68A',
   },
   opportunity: {
-    marginBottom: 20,
-    color: '#7F1D1D',
-    textAlign: 'center',
+    marginTop: 12,
+    color: '#FECACA',
     fontWeight: '700',
+    textAlign: 'center',
+  },
+  input: {
+    marginTop: 16,
+    width: '100%',
+    padding: 14,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.3)',
+    backgroundColor: 'rgba(0,0,0,0.25)',
+    color: '#FFFFFF',
   },
   primary: {
-    position: 'absolute',
-    left: 28,
-    right: 28,
-    bottom: 36,
+    marginTop: 24,
+    width: '100%',
     padding: 18,
     borderRadius: 16,
-    backgroundColor: '#16A34A',
+    backgroundColor: '#10B981',
   },
   primaryText: {
     color: '#FFFFFF',
     textAlign: 'center',
     fontWeight: '800',
+    fontSize: 16,
   },
   secondary: {
-    position: 'absolute',
-    left: 28,
-    right: 28,
-    bottom: 108,
-    padding: 18,
     marginTop: 12,
+    width: '100%',
+    padding: 16,
     borderRadius: 16,
+    backgroundColor: 'rgba(0,0,0,0.3)',
     borderWidth: 1,
-    borderColor: '#DC2626',
+    borderColor: 'rgba(255,255,255,0.3)',
   },
   secondaryText: {
-    color: '#991B1B',
+    color: '#FFFFFF',
     textAlign: 'center',
     fontWeight: '700',
-  },
-  input: {
-    width: '100%',
-    marginBottom: 12,
-    padding: 14,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#FCA5A5',
-    backgroundColor: '#FFFFFF',
   },
 });

@@ -2,6 +2,7 @@
   "expo": {
     "name": "VBpay",
     "slug": "vbpay",
+    "scheme": "vbpay",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/vbpay-logo.png",
@@ -49,23 +50,22 @@
       ],
       "react-native-maps",
       [
-        "expo-speech-recognition",
-        {
-          "microphonePermission": "Allow VBpay to record quick-log voice notes.",
-          "speechRecognitionPermission": "Allow VBpay to recognize English, Hinglish, and Telugu."
-        }
-      ],
-      [
         "./plugins/vbpayAndroidPlugin",
         {
           "enableNotificationListener": false
         }
-      ]
+      ],
+      "expo-router",
+      "expo-web-browser"
     ],
     "extra": {
       "eas": {
         "projectId": "4db8f275-2092-4695-a5ef-7ee650976cd9"
-      }
+      },
+      "supabaseUrl": "https://acaai-481906.supabase.co",
+      "supabaseAnonKey": "eyJhbGciOiJIUzI1NiIsInR5cCI6ikpVC",
+      "iosGoogleClientId": "385700895058-02gcn30vilob390gi4tank0kq96ei7ih.apps.googleusercontent.com",
+      "androidGoogleClientId": "385700895058-02gcn30vilob390gi4tank0kq96ei7ih.apps.googleusercontent.com"
     },
     "owner": "shiva_sk"
   }
